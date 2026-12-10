@@ -1,0 +1,23 @@
+{
+  "name": "playwright-cucumber-pom",
+  "version": "1.0.0",
+  "description": "Edureka Contact Us Form (TS_18 & TS_19) Automation using Playwright, JavaScript, Cucumber BDD, and POM",
+  "scripts": {
+    "test": "cross-env BROWSER=chromium npx cucumber-js",
+    "test:headed": "cross-env BROWSER=chromium HEADLESS=false SLOW_MO=400 npx cucumber-js",
+    "test:headed:firefox": "cross-env BROWSER=firefox HEADLESS=false SLOW_MO=400 npx cucumber-js",
+    "test:headed:webkit": "cross-env BROWSER=webkit HEADLESS=false SLOW_MO=400 npx cucumber-js",
+    "test:ts18": "cross-env BROWSER=chromium npx cucumber-js --tags @TS_18",
+    "test:ts19": "cross-env BROWSER=chromium npx cucumber-js --tags @TS_19",
+    "test:chromium": "cross-env BROWSER=chromium npx cucumber-js",
+    "test:firefox": "cross-env BROWSER=firefox npx cucumber-js",
+    "test:webkit": "cross-env BROWSER=webkit npx cucumber-js",
+    "test:all": "npm run test:chromium && npm run test:firefox && npm run test:webkit"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^12.0.0",
+    "cross-env": "^7.0.3",
+    "playwright": "^1.50.0",
+    "xlsx": "^0.18.5"
+  }
+}
