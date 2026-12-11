@@ -1,11 +1,11 @@
 /**
- * Page Object for the Edureka Contact Us Page (#contactform).
+ * Page Object for the Edureka Contact Us Page (#contactform and contact details).
  * Holds all element locators using multiple Playwright locator strategies:
  *  - getByText
  *  - getByRole
  *  - getByPlaceholder
  *  - CSS ID selector (#id)
- *  - CSS attribute selector ([name="..."])
+ *  - CSS attribute selector ([name="..."], [href^="..."])
  *  - CSS class selector (.class)
  *  - XPath selector (//...)
  */
@@ -15,6 +15,16 @@ class ContactUsPageObject {
    */
   constructor(page) {
     this.page = page;
+
+    // Page header & contact info section locators (TS_16 & TS_17)
+    this.pageHeading = page.locator('.contact_us_main .title');
+    this.contactMainSection = page.locator('section.contact_us_main');
+    this.contactDetailsSection = page.locator('section.address_contact');
+    this.companyNameText = page.locator('section.address_contact').getByText('EDUREKA', { exact: false }).first();
+    this.officeAddressText = page.locator('.address-text').first();
+    this.emailLinks = page.locator('a[href^="mailto:"]');
+    this.phoneLinks = page.locator('a[href^="tel:"]');
+    this.googleMapsLink = page.locator('a[href*="goo.gl/maps"]').first();
 
     // 1. Text locator: form heading
     this.formHeading = page.getByText('Send us a message', { exact: true });

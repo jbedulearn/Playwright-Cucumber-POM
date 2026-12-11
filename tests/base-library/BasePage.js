@@ -10,11 +10,19 @@ class BasePage {
   }
 
   /**
-   * Navigates to the given URL waiting for DOM content to be ready.
+   * Navigates to the given URL waiting for DOM content to be ready (with 1 retry on transient network timeout).
    * @param {string} url
    */
   async navigateTo(url) {
-    await this.page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    try {
+      await this.page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    } catch (err) {
+      if (/Timeout/i.test(err.message)) {
+        await this.page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+      } else {
+        throw err;
+      }
+    }
   }
 
   /**

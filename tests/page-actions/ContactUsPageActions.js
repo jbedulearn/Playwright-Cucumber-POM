@@ -2,7 +2,7 @@ const BasePage = require('../base-library/BasePage');
 const ContactUsPageObject = require('../page-objects/ContactUsPageObject');
 
 /**
- * Page Actions for the Edureka Contact Us Page (#contactform).
+ * Page Actions for the Edureka Contact Us Page.
  * Extends BasePage and operates on ContactUsPageObject locators.
  */
 class ContactUsPageActions extends BasePage {
@@ -23,6 +23,123 @@ class ContactUsPageActions extends BasePage {
     await this.elements.firstNameInput.waitFor({ state: 'visible' });
     await this.elements.submitButton.waitFor({ state: 'visible' });
     await this.page.waitForFunction(() => document.readyState === 'interactive' || document.readyState === 'complete');
+  }
+
+  /**
+   * Attempts navigation while offline and returns whether navigation failed.
+   * @param {string} url
+   * @returns {Promise<{ failed: boolean, errorMessage: string }>}
+   */
+  async openWhileOffline(url) {
+    await this.page.context().setOffline(true);
+    try {
+      await this.page.goto(url, { waitUntil: 'domcontentloaded', timeout: 10000 });
+      return { failed: false, errorMessage: '' };
+    } catch (err) {
+      return { failed: true, errorMessage: err.message };
+    } finally {
+      await this.page.context().setOffline(false);
+    }
+  }
+
+  /**
+   * Returns Contact Us page title, main heading, URL, and visible text length.
+   * @returns {Promise<{ title: string, heading: string, url: string, bodyLength: number }>}
+   */
+  async getPageOverview() {
+    await this.elements.pageHeading.waitFor({ state: 'visible' });
+    const [title, heading, bodyLength] = await Promise.all([
+      this.page.title(),
+      this.getElementText(this.elements.pageHeading),
+      this.page.evaluate(() => document.body.innerText.trim().length)
+    ]);
+    return { title, heading, url: this.page.url(), bodyLength };
+  }
+
+  /**
+   * Checks that key layout sections are visible and non-overlapping vertically.
+   * @returns {Promise<boolean>}
+   */
+  async isLayoutAligned() {
+    const [headerVisible, detailsVisible, boxes] = await Promise.all([
+      this.isElementVisible(this.elements.contactMainSection),
+      this.isElementVisible(this.elements.contactDetailsSection),
+      Promise.all([
+        this.elements.contactMainSection.boundingBox(),
+        this.elements.contactDetailsSection.boundingBox()
+      ])
+    ]);
+
+    const [mainBox, detailsBox] = boxes;
+    if (!headerVisible || !detailsVisible || !mainBox || !detailsBox) {
+      return false;
+    }
+
+    return mainBox.width > 0 && detailsBox.width > 0 && detailsBox.y >= mainBox.y;
+  }
+
+  /**
+   * Returns visible contact details (company name, office address, and body text) for TS_17.
+   * @returns {Promise<{ companyVisible: boolean, addressText: string, sectionText: string }>}
+   */
+  async getContactInfoSummary() {
+    await this.elements.contactDetailsSection.scrollIntoViewIfNeeded();
+    const [companyVisible, addressText, sectionText] = await Promise.all([
+      this.isElementVisible(this.elements.companyNameText),
+      this.getElementText(this.elements.officeAddressText),
+      this.getElementText(this.elements.contactDetailsSection)
+    ]);
+    return { companyVisible, addressText, sectionText };
+  }
+
+  /**
+   * Returns all visible mailto email addresses displayed on the Contact Us page.
+   * @returns {Promise<Array<{ text: string, href: string }>>}
+   */
+  async getAllDisplayedEmails() {
+    return this.elements.emailLinks.evaluateAll((els) =>
+      els
+        .filter((el) => el.offsetParent !== null)
+        .map((el) => ({ text: el.textContent.trim(), href: el.getAttribute('href') || '' }))
+    );
+  }
+
+  /**
+   * Returns all visible tel phone numbers displayed on the Contact Us page.
+   * @returns {Promise<Array<{ text: string, href: string }>>}
+   */
+  async getAllDisplayedPhones() {
+    return this.elements.phoneLinks.evaluateAll((els) =>
+      els
+        .filter((el) => el.offsetParent !== null)
+        .map((el) => ({ text: el.textContent.trim(), href: el.getAttribute('href') || '' }))
+    );
+  }
+
+  /**
+   * Returns Google Maps link visibility and attributes.
+   * @returns {Promise<{ visible: boolean, href: string, target: string }>}
+   */
+  async getGoogleMapsLinkDetails() {
+    await this.elements.googleMapsLink.scrollIntoViewIfNeeded();
+    const [visible, href, target] = await Promise.all([
+      this.isElementVisible(this.elements.googleMapsLink),
+      this.elements.googleMapsLink.getAttribute('href'),
+      this.elements.googleMapsLink.getAttribute('target')
+    ]);
+    return { visible, href: href || '', target: target || '' };
+  }
+
+  /**
+   * Checks readability (visibility and font size >= 12px) of contact info text.
+   * @returns {Promise<boolean>}
+   */
+  async isContactInfoReadable() {
+    return this.elements.contactDetailsSection.evaluate((section) => {
+      const style = window.getComputedStyle(section);
+      const fontSize = parseFloat(style.fontSize);
+      return section.offsetParent !== null && !Number.isNaN(fontSize) && fontSize >= 12;
+    });
   }
 
   /**
@@ -64,6 +181,59 @@ class ContactUsPageActions extends BasePage {
    */
   async submitForm() {
     await this.clickElement(this.elements.submitButton);
+  }
+
+  /**
+   * Submits the form while network is offline and returns the displayed error banner text.
+   * @returns {Promise<string>}
+   */
+  async submitWhileOffline() {
+    await this.elements.submitButton.scrollIntoViewIfNeeded();
+    await this.page.context().setOffline(true);
+    try {
+      await this.elements.submitButton.click();
+      await this.elements.thankYouMessage.waitFor({ state: 'visible', timeout: 10000 });
+      return this.getElementText(this.elements.thankYouMessage);
+    } finally {
+      await this.page.context().setOffline(false);
+    }
+  }
+
+  /**
+   * Double-clicks the Submit button rapidly and counts how many POST feedback requests are triggered.
+   * @returns {Promise<number>}
+   */
+  async doubleClickSubmitAndCountPosts() {
+    let postCount = 0;
+    const onRequest = (req) => {
+      if (req.url().includes('/pages/feedback') && req.method() === 'POST') {
+        postCount += 1;
+      }
+    };
+
+    this.page.on('request', onRequest);
+    try {
+      await this.elements.submitButton.scrollIntoViewIfNeeded();
+      await this.elements.submitButton.dblclick();
+      await this.page.waitForTimeout(2500);
+      return postCount;
+    } finally {
+      this.page.off('request', onRequest);
+    }
+  }
+
+  /**
+   * Returns current values inside the enquiry form fields (used to verify field reset).
+   * @returns {Promise<{ name: string, mobile: string, email: string, query: string }>}
+   */
+  async getFormFieldValues() {
+    const [name, mobile, email, query] = await Promise.all([
+      this.elements.firstNameInput.inputValue(),
+      this.elements.mobileInput.inputValue(),
+      this.elements.emailInput.inputValue(),
+      this.elements.queryInput.inputValue()
+    ]);
+    return { name, mobile, email, query };
   }
 
   /**

@@ -12,6 +12,7 @@
   },
   "expectedMessages": {
     "successText": "Your query has been submitted successfully!",
+    "offlineErrorText": "Sorry ! Some technical Error.",
     "invalidEmailError": "Enter a valid email",
     "invalidMobileLengthError": "Please enter a valid mobile number.",
     "invalidMobileAlphaError": "Only numeric values are allowed."
