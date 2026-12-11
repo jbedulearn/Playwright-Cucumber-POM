@@ -1,27 +1,30 @@
 const { chromium, firefox, webkit } = require('playwright');
 
 /**
- * Browser Utility for Cross-Browser Testing (Chromium, Firefox, WebKit).
+ * Browser Utility for Cross-Browser Testing (Chrome, Firefox, Edge, plus Chromium/WebKit).
  * Reads BROWSER, HEADLESS, and SLOW_MO environment variables.
  */
-const SUPPORTED_BROWSERS = {
-  chromium,
-  firefox,
-  webkit
+const BROWSER_CONFIG = {
+  chrome: { type: chromium, options: { channel: 'chrome' } },
+  chromium: { type: chromium, options: {} },
+  firefox: { type: firefox, options: {} },
+  edge: { type: chromium, options: { channel: 'msedge' } },
+  msedge: { type: chromium, options: { channel: 'msedge' } },
+  webkit: { type: webkit, options: {} }
 };
 
 /**
  * Launches the requested Playwright browser and returns browser, context, and page.
- * @param {string} [browserName] - 'chromium', 'firefox', or 'webkit'
+ * @param {string} [browserName] - 'chrome', 'firefox', 'edge' (or 'chromium', 'webkit')
  * @returns {Promise<{ browser: import('playwright').Browser, context: import('playwright').BrowserContext, page: import('playwright').Page }>}
  */
-async function launchBrowser(browserName = process.env.BROWSER || 'chromium') {
+async function launchBrowser(browserName = process.env.BROWSER || 'chrome') {
   const normalizedName = browserName.toLowerCase().trim();
-  const browserType = SUPPORTED_BROWSERS[normalizedName];
+  const config = BROWSER_CONFIG[normalizedName];
 
-  if (!browserType) {
+  if (!config) {
     throw new Error(
-      `Unsupported browser "${browserName}". Choose one of: ${Object.keys(SUPPORTED_BROWSERS).join(', ')}`
+      `Unsupported browser "${browserName}". Choose one of: chrome, firefox, edge`
     );
   }
 
@@ -30,7 +33,8 @@ async function launchBrowser(browserName = process.env.BROWSER || 'chromium') {
   // Slow down actions in headed mode (or via SLOW_MO env var) so steps are easy to follow visually
   const slowMo = Number(process.env.SLOW_MO ?? (isHeadless ? 0 : 400));
 
-  const browser = await browserType.launch({
+  const browser = await config.type.launch({
+    ...config.options,
     headless: isHeadless,
     slowMo
   });
