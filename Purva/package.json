@@ -1,0 +1,31 @@
+{
+  "name": "edureka-myprofile-bdd",
+  "version": "1.0.0",
+  "description": "Edureka My Profile Automation using Playwright, Cucumber BDD, and Page Object Model (POM)",
+  "main": "cucumber.js",
+  "scripts": {
+    "test": "cucumber-js -p all",
+    "test:bdd": "cucumber-js -p all",
+    "test:config": "cucumber-js",
+    "test:chrome": "cucumber-js -p all --world-parameters \"{\\\"browser\\\":\\\"chrome\\\"}\"",
+    "test:edge": "cucumber-js -p all --world-parameters \"{\\\"browser\\\":\\\"edge\\\"}\"",
+    "test:webkit": "cucumber-js -p all --world-parameters \"{\\\"browser\\\":\\\"webkit\\\"}\"",
+    "test:crossbrowser": "npm run test:chrome && npm run test:edge && npm run test:webkit",
+    "test:userdetails": "cucumber-js -p userdetails",
+    "test:learninggoals": "cucumber-js -p learninggoals",
+    "test:studyplan": "cucumber-js -p studyplan",
+    "test:studyplan:crossbrowser": "cucumber-js -p studyplan_chrome && cucumber-js -p studyplan_edge && cucumber-js -p studyplan_webkit",
+    "test:studyplan:parallel": "node tests/BaseClass/CrossBrowserRunner.js",
+    "test:pw:crossbrowser": "playwright test",
+    "test:careerinterests": "cucumber-js -p careerinterests",
+    "test:professionaldetails": "cucumber-js -p professionaldetails",
+    "test:otherdetails": "cucumber-js -p otherdetails",
+    "test:careerservices": "cucumber-js -p careerservices"
+  },
+  "dependencies": {
+    "@cucumber/cucumber": "^11.0.0",
+    "@playwright/test": "^1.50.0",
+    "playwright": "^1.50.0",
+    "xlsx": "^0.18.5"
+  }
+}

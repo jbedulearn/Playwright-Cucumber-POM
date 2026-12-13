@@ -1,0 +1,9 @@
+node_modules/
+reports/*.html
+reports/*.json
+screenshots/
+recordings/
+test-results/
+playwright-report/
+.auth/
+.env
