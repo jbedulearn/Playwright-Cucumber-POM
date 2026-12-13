@@ -20,7 +20,7 @@ const myProfileFeatureFiles = [
 const reportDirectory = path.resolve(__dirname, 'reports/cucumber-report');
 fs.mkdirSync(reportDirectory, { recursive: true });
 
-function createProfile({ paths, tags, browser = 'chrome', reportName }) {
+function createProfile({ paths, tags, includeKnownDefects = false, browser = 'chrome', reportName }) {
   const reportSuffix = process.env.BROWSER_REPORT_SUFFIX || '';
   const profile = {
     ...common,
@@ -33,7 +33,11 @@ function createProfile({ paths, tags, browser = 'chrome', reportName }) {
     ],
   };
 
-  if (tags) profile.tags = tags;
+  if (includeKnownDefects) {
+    if (tags) profile.tags = tags;
+  } else {
+    profile.tags = tags ? `(${tags}) and not @known-defect` : 'not @known-defect';
+  }
   return profile;
 }
 
@@ -130,6 +134,12 @@ module.exports = {
     paths: myProfileFeatureFiles,
     tags: '@datatable',
     reportName: 'datatable',
+  }),
+  knowndefects: createProfile({
+    paths: myProfileFeatureFiles,
+    tags: '@known-defect',
+    includeKnownDefects: true,
+    reportName: 'known-defects',
   }),
 
   // Cross-browser profiles for StudyPlan scenario

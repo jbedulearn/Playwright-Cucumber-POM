@@ -41,14 +41,21 @@ Feature: Career Interests in Career Services
     Then city error message "Please enter city name" should appear
     But user should stay on Career Interests page
 
-  @Prof_M3_S10B_TC09 @functional-testing @validation-testing @negative @parameterized
+  @Prof_M3_S10B_TC05_Neg @functional-testing @validation-testing @negative @parameterized
+  Scenario: Prof_M3_S10B_TC05_Neg - Check Preferred City is mandatory when Relocate is Yes
+    When user fills Career Interests with job "Software Testing", employment "Permanent", city "Pune", CTC "3-5 LPA", relocate "Yes", and preferred city ""
+    And user clicks NEXT button on Career Interests page
+    Then Preferred City validation should block navigation on Career Interests page
+    But user should stay on Career Interests page
+
+  @Prof_M3_S10B_TC09 @known-defect @functional-testing @validation-testing @negative @parameterized
   Scenario: Prof_M3_S10B_TC09 - Check invalid numeric and special-character Current City is rejected
     When user enters invalid current city "@#$%123"
     And user clicks NEXT button on Career Interests page
     Then invalid current city should not advance to Other Details page
     But user should stay on Career Interests page
 
-  @Prof_M3_S10B_TC10 @functional-testing @validation-testing @negative @parameterized
+  @Prof_M3_S10B_TC10 @known-defect @functional-testing @validation-testing @negative @parameterized
   Scenario: Prof_M3_S10B_TC10 - Check whitespace-only Current City is trimmed and rejected
     When user enters whitespace-only current city "   "
     And user clicks NEXT button on Career Interests page

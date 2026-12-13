@@ -20,7 +20,8 @@
     "test:careerinterests": "cucumber-js -p careerinterests",
     "test:professionaldetails": "cucumber-js -p professionaldetails",
     "test:otherdetails": "cucumber-js -p otherdetails",
-    "test:careerservices": "cucumber-js -p careerservices"
+    "test:careerservices": "cucumber-js -p careerservices",
+    "test:knowndefects": "cucumber-js -p knowndefects"
   },
   "dependencies": {
     "@cucumber/cucumber": "^11.0.0",

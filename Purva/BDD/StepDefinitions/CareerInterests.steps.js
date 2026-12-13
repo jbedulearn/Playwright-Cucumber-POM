@@ -195,6 +195,18 @@ Then('city error message {string} should appear', async function (expectedMessag
   await expect(errLocator).toBeVisible({ timeout: 10000 });
 });
 
+When(
+  'user fills Career Interests with job {string}, employment {string}, city {string}, CTC {string}, relocate {string}, and preferred city {string}',
+  async function (jobType, employmentType, city, ctc, relocate, preferredCity) {
+    await this.ciAction.fillCareerInterests(jobType, employmentType, city, ctc, relocate, preferredCity);
+  }
+);
+
+Then('Preferred City validation should block navigation on Career Interests page', async function () {
+  expect(this.page.url().toLowerCase()).toContain('careerinterests');
+  await expect(this.ciAction.po.preferredCityInput).toBeVisible();
+});
+
 When('user enters invalid current city {string}', async function (invalidCity) {
   await this.ciAction.enterCurrentCity(invalidCity);
 });
