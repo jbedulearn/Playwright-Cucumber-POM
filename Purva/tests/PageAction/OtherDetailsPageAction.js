@@ -119,8 +119,20 @@ class OtherDetailsPageAction extends BaseClass {
     }
   }
 
+  // Remove only existing certification cards so Certification test starts cleanly
+  async clearExistingCertifications() {
+    const certCloseBtns = this.po.certificationSection.locator('button.close-button');
+    let attempts = 0;
+    while ((await certCloseBtns.count()) > 0 && attempts < 10) {
+      await this.clickElement(certCloseBtns.last());
+      await this.pauseForVisibility(300);
+      attempts++;
+    }
+  }
+
   // Add multiple certification cards together in one submission
   async fillMultipleCertifications(certRows) {
+    await this.clearExistingCertifications();
     const existingCertInputs = await this.po.certificationSection.locator('input:visible').count();
     const existingCertSelects = await this.po.certificationSection.locator('select:visible').count();
 
@@ -137,19 +149,21 @@ class OtherDetailsPageAction extends BaseClass {
       if (inputsPerCard >= 2 && row.issuedBy) {
         await this.fillText(inputs.nth(startInputIdx + 1), row.issuedBy);
       }
-      if (inputsPerCard >= 3 && row.certUrl) {
-        await this.fillText(inputs.nth(startInputIdx + 2), row.certUrl);
-      }
 
       const selects = this.po.certificationSection.locator('select:visible');
       const totalSelects = await selects.count();
       const selectsPerCard = Math.floor((totalSelects - existingCertSelects) / (i + 1));
       if (selectsPerCard >= 4) {
         const startSelIdx = existingCertSelects + i * selectsPerCard;
+        await this.scrollToCenter(selects.nth(startSelIdx));
         await selects.nth(startSelIdx).selectOption(String(row.fromMonth));
+        await this.pauseForVisibility(200);
         await selects.nth(startSelIdx + 1).selectOption(String(row.fromYear));
+        await this.pauseForVisibility(200);
         await selects.nth(startSelIdx + 2).selectOption(String(row.toMonth));
+        await this.pauseForVisibility(200);
         await selects.nth(startSelIdx + 3).selectOption(String(row.toYear));
+        await this.pauseForVisibility(200);
       }
     }
   }
