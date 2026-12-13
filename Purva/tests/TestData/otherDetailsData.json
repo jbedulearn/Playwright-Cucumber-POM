@@ -1,0 +1,20 @@
+[
+  {
+    "certName": "AWS Technical Essentials",
+    "issuedBy": "Amazon Web Services",
+    "certUrl": "https://aws.amazon.com/certification",
+    "fromMonth": "March",
+    "fromYear": "2024",
+    "toMonth": "March",
+    "toYear": "2027"
+  },
+  {
+    "certName": "Playwright Automation Testing",
+    "issuedBy": "Edureka",
+    "certUrl": "https://www.edureka.co",
+    "fromMonth": "January",
+    "fromYear": "2025",
+    "toMonth": "January",
+    "toYear": "2028"
+  }
+]
