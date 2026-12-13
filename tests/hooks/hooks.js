@@ -1,20 +1,45 @@
 const fs = require('fs');
 const path = require('path');
-const { Before, After, setDefaultTimeout } = require('@cucumber/cucumber');
+const { BeforeAll, Before, After, setDefaultTimeout } = require('@cucumber/cucumber');
 const { launchBrowser, closeBrowser } = require('../base-library/BrowserUtil');
 const HomePageActions = require('../page-actions/HomePageActions');
 const ContactUsPageActions = require('../page-actions/ContactUsPageActions');
+const {
+  initializeScreenshotFolders,
+  resolveScenarioScreenshotDir,
+  buildScreenshotFileName
+} = require('../../utils/screenshotFolderManager');
 
-// Increase Cucumber step timeout to 60 seconds for live web page navigation
-setDefaultTimeout(60 * 1000);
+// Increase Cucumber step timeout to 90 seconds to support parallel cross-browser runs
+setDefaultTimeout(90 * 1000);
 
-const SCREENSHOTS_DIR = path.join(__dirname, '..', '..', 'screenshots');
+const BASE_SCREENSHOTS_DIR = path.join(__dirname, '..', '..', 'screenshots');
+const BASE_RECORDINGS_DIR = path.join(__dirname, '..', '..', 'recordings');
+let screenshotFolders = null;
+let recordingFolders = null;
+let artifactIndex = 0;
 
 /**
- * Before hook: launches the configured browser and initializes Page Actions.
+ * BeforeAll hook: initializes matching DD-MM-YY/Browser-HH.MM.SS/{Positive,Negative}
+ * folders for both screenshots and video recordings.
+ */
+BeforeAll(function () {
+  const browserName = (process.env.BROWSER || 'chrome').toLowerCase().trim();
+  const now = new Date();
+
+  screenshotFolders = initializeScreenshotFolders(BASE_SCREENSHOTS_DIR, browserName, now);
+  recordingFolders = initializeScreenshotFolders(BASE_RECORDINGS_DIR, browserName, now);
+  artifactIndex = 0;
+});
+
+/**
+ * Before hook: launches the configured browser with video recording and initializes Page Actions.
  */
 Before(async function () {
-  const { browser, context, page } = await launchBrowser();
+  if (!recordingFolders) {
+    recordingFolders = initializeScreenshotFolders(BASE_RECORDINGS_DIR, process.env.BROWSER || 'chrome');
+  }
+  const { browser, context, page } = await launchBrowser(undefined, { videoDir: recordingFolders.browserRootDir });
   this.browser = browser;
   this.context = context;
   this.page = page;
@@ -25,27 +50,46 @@ Before(async function () {
 });
 
 /**
- * After hook: saves a screenshot file in screenshots/ and attaches it to the HTML report for every test case.
+ * After hook: saves a tag-routed screenshot and .webm video recording (Positive/ or Negative/)
+ * and attaches the screenshot to the HTML report.
  */
 After(async function (scenario) {
   if (this.context) {
     await this.context.setOffline(false).catch(() => {});
   }
+
+  artifactIndex += 1;
+  const screenshotFileName = buildScreenshotFileName(artifactIndex, scenario);
+  const baseFileName = screenshotFileName.replace(/\.png$/i, '');
+
+  const video = this.page ? this.page.video() : null;
+
   if (this.page) {
-    fs.mkdirSync(SCREENSHOTS_DIR, { recursive: true });
-    const browserName = (process.env.BROWSER || 'chrome').toLowerCase();
-    const status = scenario.result?.status || 'UNKNOWN';
-    const safeName = (scenario.pickle?.name || 'scenario')
-      .replace(/[^a-zA-Z0-9_-]+/g, '_')
-      .replace(/^_+|_+$/g, '')
-      .slice(0, 80);
-    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-    const screenshotPath = path.join(SCREENSHOTS_DIR, `${browserName}_${safeName}_${status}_${timestamp}.png`);
+    if (!screenshotFolders) {
+      screenshotFolders = initializeScreenshotFolders(BASE_SCREENSHOTS_DIR, process.env.BROWSER || 'chrome');
+    }
+    const targetScreenshotDir = resolveScenarioScreenshotDir(screenshotFolders, scenario);
+    const screenshotPath = path.join(targetScreenshotDir, screenshotFileName);
 
     const screenshot = await this.page.screenshot({ path: screenshotPath }).catch(() => null);
     if (screenshot) {
       this.attach(screenshot, 'image/png');
     }
   }
+
+  // Close browser/context first so Playwright finalizes the video file on disk
   await closeBrowser(this.browser, this.context, this.page);
+
+  if (video) {
+    try {
+      const rawVideoPath = await video.path();
+      if (rawVideoPath && fs.existsSync(rawVideoPath)) {
+        const targetRecordingDir = resolveScenarioScreenshotDir(recordingFolders, scenario);
+        const finalVideoPath = path.join(targetRecordingDir, `${baseFileName}.webm`);
+        fs.renameSync(rawVideoPath, finalVideoPath);
+      }
+    } catch {
+      // Ignore video rename failures if page closed before recording started
+    }
+  }
 });

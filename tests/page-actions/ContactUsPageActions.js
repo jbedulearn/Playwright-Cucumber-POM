@@ -147,7 +147,8 @@ class ContactUsPageActions extends BasePage {
    * @returns {Promise<boolean>}
    */
   async isFormDisplayed() {
-    await this.elements.formHeading.scrollIntoViewIfNeeded();
+    await this.elements.firstNameInput.waitFor({ state: 'visible', timeout: 30000 });
+    await this.elements.formHeading.scrollIntoViewIfNeeded({ timeout: 30000 }).catch(() => {});
     const checks = await Promise.all([
       this.isElementVisible(this.elements.formHeading),
       this.isElementVisible(this.elements.firstNameInput),

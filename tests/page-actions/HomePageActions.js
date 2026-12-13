@@ -41,7 +41,8 @@ class HomePageActions extends BasePage {
    */
   async goToContactUs() {
     await this.page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await this.elements.contactUsLink.waitFor({ state: 'visible', timeout: 15000 });
+    await this.elements.contactUsLink.waitFor({ state: 'visible', timeout: 30000 });
+    await this.elements.contactUsLink.scrollIntoViewIfNeeded();
     await this.elements.contactUsLink.click({ noWaitAfter: true });
     await this.page.waitForURL(/contact-us/i, { waitUntil: 'domcontentloaded', timeout: 30000 });
     return {
@@ -54,7 +55,8 @@ class HomePageActions extends BasePage {
    */
   async openContactUsFromFooter() {
     await this.page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await this.elements.footerContactUsLink.waitFor({ state: 'visible', timeout: 15000 });
+    await this.elements.footerContactUsLink.waitFor({ state: 'visible', timeout: 30000 });
+    await this.elements.footerContactUsLink.scrollIntoViewIfNeeded();
     await this.elements.footerContactUsLink.click({ noWaitAfter: true });
     await this.page.waitForURL(/contact-us/i, { waitUntil: 'domcontentloaded', timeout: 30000 });
   }

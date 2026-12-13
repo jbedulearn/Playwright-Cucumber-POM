@@ -1,4 +1,7 @@
 // Cucumber configuration for Playwright + POM tests
+const browserName = (process.env.BROWSER || '').toLowerCase().trim();
+const reportFile = browserName ? `reports/cucumber-report-${browserName}.html` : 'reports/cucumber-report.html';
+
 module.exports = {
   default: {
     paths: ['tests/testscripts/features/**/*.feature'],
@@ -8,7 +11,7 @@ module.exports = {
     ],
     format: [
       'progress-bar',
-      'html:reports/cucumber-report.html'
+      `html:${reportFile}`
     ],
     publishQuiet: true
   }

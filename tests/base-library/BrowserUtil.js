@@ -16,9 +16,10 @@ const BROWSER_CONFIG = {
 /**
  * Launches the requested Playwright browser and returns browser, context, and page.
  * @param {string} [browserName] - 'chrome', 'firefox', 'edge' (or 'chromium', 'webkit')
+ * @param {{ videoDir?: string }} [options]
  * @returns {Promise<{ browser: import('playwright').Browser, context: import('playwright').BrowserContext, page: import('playwright').Page }>}
  */
-async function launchBrowser(browserName = process.env.BROWSER || 'chrome') {
+async function launchBrowser(browserName = process.env.BROWSER || 'chrome', options = {}) {
   const normalizedName = browserName.toLowerCase().trim();
   const config = BROWSER_CONFIG[normalizedName];
 
@@ -39,13 +40,22 @@ async function launchBrowser(browserName = process.env.BROWSER || 'chrome') {
     slowMo
   });
 
-  const context = await browser.newContext({
+  const contextOptions = {
     viewport: { width: 1280, height: 800 },
     ignoreHTTPSErrors: true
-  });
+  };
+
+  if (options.videoDir) {
+    contextOptions.recordVideo = {
+      dir: options.videoDir,
+      size: { width: 1280, height: 800 }
+    };
+  }
+
+  const context = await browser.newContext(contextOptions);
 
   const page = await context.newPage();
-  page.setDefaultTimeout(15000);
+  page.setDefaultTimeout(30000);
 
   return { browser, context, page };
 }
@@ -57,9 +67,14 @@ async function launchBrowser(browserName = process.env.BROWSER || 'chrome') {
  * @param {import('playwright').Page} page
  */
 async function closeBrowser(browser, context, page) {
-  if (page) await page.close();
-  if (context) await context.close();
-  if (browser) await browser.close();
+  if (context) {
+    await context.close().catch(() => {});
+  } else if (page) {
+    await page.close().catch(() => {});
+  }
+  if (browser) {
+    await browser.close().catch(() => {});
+  }
 }
 
 module.exports = {
