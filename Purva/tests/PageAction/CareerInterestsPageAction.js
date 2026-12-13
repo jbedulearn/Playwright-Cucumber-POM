@@ -119,6 +119,13 @@ class CareerInterestsPageAction extends BaseClass {
     await this.clickElement(this.po.nextBtn);
     await this.pauseForVisibility(1000);
   }
+
+  // Click NEXT only when enabled (for negative checks where Angular disables NEXT)
+  async clickNextIfEnabled() {
+    if (await this.po.nextBtn.isEnabled()) {
+      await this.clickNext();
+    }
+  }
 }
 
 module.exports = CareerInterestsPageAction;

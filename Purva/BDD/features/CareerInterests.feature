@@ -44,8 +44,7 @@ Feature: Career Interests in Career Services
   @Prof_M3_S10B_TC05_Neg @functional-testing @validation-testing @negative @parameterized
   Scenario: Prof_M3_S10B_TC05_Neg - Check Preferred City is mandatory when Relocate is Yes
     When user fills Career Interests with job "Software Testing", employment "Permanent", city "Pune", CTC "3-5 LPA", relocate "Yes", and preferred city ""
-    And user clicks NEXT button on Career Interests page
-    Then Preferred City validation should block navigation on Career Interests page
+    Then NEXT button should be disabled or block navigation on Career Interests page
     But user should stay on Career Interests page
 
   @Prof_M3_S10B_TC09 @known-defect @functional-testing @validation-testing @negative @parameterized

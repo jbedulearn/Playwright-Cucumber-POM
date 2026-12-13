@@ -110,9 +110,9 @@ When('user tests CTC and Relocation Yes\\/No dependency from JSON file {string}'
     }
 
     if (String(row.relocate).toLowerCase().trim() === 'yes') {
-      // First verify Yes with blank Preferred City stays on Career Interests / shows invalid state
+      // First verify Yes with blank Preferred City disables NEXT or blocks leaving Career Interests
       await this.ciAction.fillCareerInterests(row.jobType, row.employmentType, row.city, row.ctc, 'Yes', '');
-      await this.ciAction.clickNext();
+      await this.ciAction.clickNextIfEnabled();
       expect(this.page.url().toLowerCase()).toContain('careerinterests');
 
       // Now enter Preferred City and verify save succeeds + persists
@@ -202,9 +202,14 @@ When(
   }
 );
 
-Then('Preferred City validation should block navigation on Career Interests page', async function () {
-  expect(this.page.url().toLowerCase()).toContain('careerinterests');
+Then('NEXT button should be disabled or block navigation on Career Interests page', async function () {
   await expect(this.ciAction.po.preferredCityInput).toBeVisible();
+  if (await this.ciAction.po.nextBtn.isEnabled()) {
+    await this.ciAction.clickNext();
+  } else {
+    await expect(this.ciAction.po.nextBtn).toBeDisabled();
+  }
+  expect(this.page.url().toLowerCase()).toContain('careerinterests');
 });
 
 When('user enters invalid current city {string}', async function (invalidCity) {
