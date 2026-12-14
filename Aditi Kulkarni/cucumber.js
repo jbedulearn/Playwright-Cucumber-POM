@@ -73,4 +73,16 @@ module.exports = {
         ],
         retry: 1,
     },
+    s6: {
+        paths: ['BDD/features/Resources_S6.feature'],
+        require: [
+            'BDD/StepDefinitions/Resources_S6_Steps.js',
+            'BDD/Hooks/Resources_S6.js'
+        ],
+        format: [
+            'progress',
+            `html:${htmlReport}`
+        ],
+        retry: 1,
+    },
 };
