@@ -49,4 +49,16 @@ module.exports = {
         ],
         retry: 1,
     },
+    community: {
+        paths: ['BDD/features/ResourcesCommunity.feature'],
+        require: [
+            'BDD/StepDefinitions/ResourcesCommunitySteps.js',
+            'BDD/Hooks/ResourcesCommunity.js'
+        ],
+        format: [
+            'progress',
+            `html:${htmlReport}`
+        ],
+        retry: 1,
+    },
 };
