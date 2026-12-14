@@ -1,3 +1,5 @@
+const htmlReport = process.env.CUCUMBER_REPORT || 'reports/cucumber-report.html';
+
 module.exports = {
     default: {
         paths: ['BDD/features/**/*.feature'],
@@ -7,7 +9,32 @@ module.exports = {
         ],
         format: [
             'progress',
-            'html:reports/cucumber-report.html'
+            `html:${htmlReport}`
         ],
+        retry: 1,
+    },
+    ebook: {
+        paths: ['BDD/features/Ebook.feature'],
+        require: [
+            'BDD/StepDefinitions/EbookSteps.js',
+            'BDD/Hooks/Ebook.js'
+        ],
+        format: [
+            'progress',
+            `html:${htmlReport}`
+        ],
+        retry: 1,
+    },
+    visible: {
+        paths: ['BDD/features/VisibleAccessible.feature'],
+        require: [
+            'BDD/StepDefinitions/VisibleAccessibleSteps.js',
+            'BDD/Hooks/VisibleAccessible.js'
+        ],
+        format: [
+            'progress',
+            `html:${htmlReport}`
+        ],
+        retry: 1,
     },
 };
