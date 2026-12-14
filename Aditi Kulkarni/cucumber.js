@@ -37,4 +37,16 @@ module.exports = {
         ],
         retry: 1,
     },
+    category: {
+        paths: ['BDD/features/ResourcesCategory.feature'],
+        require: [
+            'BDD/StepDefinitions/ResourcesCategorySteps.js',
+            'BDD/Hooks/ResourcesCategory.js'
+        ],
+        format: [
+            'progress',
+            `html:${htmlReport}`
+        ],
+        retry: 1,
+    },
 };
