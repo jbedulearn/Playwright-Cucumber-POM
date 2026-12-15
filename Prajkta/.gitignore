@@ -1,0 +1,24 @@
+# Environment variables (NEVER commit credentials)
+.env
+.env.local
+
+# Node dependencies
+node_modules/
+npm-debug.log*
+package-lock.json
+
+# Test outputs and reports
+reports/*
+!reports/.gitkeep
+logs/
+debug.log
+*.log
+
+# Playwright & IDE files
+test-results/
+playwright-report/
+user-data/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

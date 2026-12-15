@@ -1,0 +1,58 @@
+{
+  "name": "edureka-cucumber-bdd-framework",
+  "version": "1.0.0",
+  "description": "Hybrid BDD (Cucumber) & TDD (@playwright/test) end-to-end automation framework for Edureka",
+  "main": "cucumber.js",
+  "scripts": {
+    "test": "node utils/runAllTests.js",
+    "test:all": "node utils/runAllTests.js",
+    "test:bdd": "cucumber-js --config cucumber.js",
+    "test:bdd:browser": "node utils/runCucumberCrossBrowser.js",
+    "test:bdd:cross": "node utils/runCucumberCrossBrowser.js --browser=all --parallel",
+    "test:login": "cucumber-js --config cucumber.js --tags @login",
+    "test:positive": "cucumber-js --config cucumber.js --tags @positive",
+    "test:negative": "cucumber-js --config cucumber.js --tags @negative",
+    "test:static": "cucumber-js --config cucumber.js --tags @static",
+    "test:e2e": "cucumber-js --config cucumber.js --tags @e2e",
+    "test:smoke": "cucumber-js --config cucumber.js --tags @smoke",
+    "test:parallel": "cucumber-js --config cucumber.js --parallel 2",
+    "test:dry-run": "cucumber-js --config cucumber.js --dry-run",
+    "test:bdd:dry-run": "cucumber-js --config cucumber.js --dry-run",
+    "test:tdd": "playwright test",
+    "test:tdd:chromium": "playwright test --project=chromium",
+    "test:tdd:firefox": "playwright test --project=firefox",
+    "test:tdd:webkit": "playwright test --project=webkit",
+    "test:tdd:cross": "playwright test --workers=3",
+    "test:tdd:login": "playwright test tests/TestScript/tc01_login.spec.js",
+    "test:tdd:positive": "playwright test tests/TestScript/tc02_curriculumDownloadPositive.spec.js",
+    "test:tdd:negative": "playwright test tests/TestScript/tc03_curriculumNegative.spec.js",
+    "test:tdd:datadriven": "playwright test tests/TestScript/tc04_curriculumDataDriven.spec.js",
+    "test:tdd:static": "playwright test tests/TestScript/tc05_curriculumStatic.spec.js",
+    "test:tdd:e2e": "playwright test tests/TestScript/tc06_edurekaE2E.spec.js",
+    "test:tdd:report": "playwright show-report playwright-report",
+    "report": "node utils/reportGenerator.js",
+    "test:report": "npm test & npm run report"
+  },
+  "keywords": [
+    "playwright",
+    "cucumber",
+    "bdd",
+    "tdd",
+    "gherkin",
+    "pom",
+    "automation",
+    "edureka"
+  ],
+  "author": "QA Automation Team",
+  "license": "ISC",
+  "dependencies": {
+    "@cucumber/cucumber": "^11.2.0",
+    "playwright": "^1.50.0"
+  },
+  "devDependencies": {
+    "@cucumber/pretty-formatter": "^1.0.1",
+    "@playwright/test": "^1.50.0",
+    "multiple-cucumber-html-reporter": "^3.9.2",
+    "xlsx": "^0.18.5"
+  }
+}
