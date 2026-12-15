@@ -1,0 +1,41 @@
+{
+  "name": "search-firstcry-pw-cucumber",
+  "version": "1.0.0",
+  "description": "Playwright + JavaScript + Cucumber BDD POM test automation framework for FirstCry Product Search",
+  "main": "index.js",
+  "scripts": {
+    "test": "node utils/runCrossBrowser.js --browser=chrome",
+    "test:chrome": "node utils/runCrossBrowser.js --browser=chrome",
+    "test:firefox": "node utils/runCrossBrowser.js --browser=firefox",
+    "test:edge": "node utils/runCrossBrowser.js --browser=edge",
+    "test:headed": "node utils/runCrossBrowser.js --browser=chrome --headed",
+    "test:headed:chrome": "node utils/runCrossBrowser.js --browser=chrome --headed",
+    "test:headed:firefox": "node utils/runCrossBrowser.js --browser=firefox --headed",
+    "test:headed:edge": "node utils/runCrossBrowser.js --browser=edge --headed",
+    "test:parallel": "node utils/runCrossBrowser.js",
+    "test:parallel:headed": "node utils/runCrossBrowser.js --headed",
+    "test:all": "node utils/runCrossBrowser.js",
+    "test:all:headed": "node utils/runCrossBrowser.js --headed",
+    "test:sequential": "node utils/runCrossBrowser.js --sequential",
+    "test:ts01": "node utils/runCrossBrowser.js --browser=chrome --tags=@TS_01",
+    "test:ts02": "node utils/runCrossBrowser.js --browser=chrome --tags=@TS_02",
+    "test:ts03": "node utils/runCrossBrowser.js --browser=chrome --tags=@TS_03",
+    "test:ts04": "node utils/runCrossBrowser.js --browser=chrome --tags=@TS_04",
+    "test:ts05": "node utils/runCrossBrowser.js --browser=chrome --tags=@TS_05"
+  },
+  "keywords": [
+    "playwright",
+    "cucumber",
+    "bdd",
+    "pom",
+    "firstcry"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@cucumber/cucumber": "^12.9.0",
+    "playwright": "^1.66.0",
+    "xlsx": "^0.18.5"
+  }
+}
