@@ -3,7 +3,7 @@ const LoginActions = require('../PageAction/LoginActions');
 const HomeActions = require('../PageAction/HomeActions');
 const TestDataReader = require('../../utils/testDataReader');
 
-const loginRecords = TestDataReader.loadLoginExcelData('test-data/loginData.xlsx');
+const loginRecords = TestDataReader.loadLoginExcelData('tests/TestData/loginData.xlsx');
 
 test.describe('TC01 - Edureka Application Login & Logout (TDD)', () => {
   test('Verify login and logout across Excel credentials', async ({ page }) => {

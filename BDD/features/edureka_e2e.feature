@@ -12,7 +12,7 @@ Feature: Edureka End-to-End Curriculum Download and Validation
   @TC1 
   Scenario: TC1 - Verify login and logout using two users
     Given the user opens the Edureka home page
-    When the user logs in and logs out using Excel "test-data/loginData.xlsx"
+    When the user logs in and logs out using Excel "tests/TestData/loginData.xlsx"
     Then both users should be able to log in and log out successfully
     And the "All Courses" tab should be visible
 

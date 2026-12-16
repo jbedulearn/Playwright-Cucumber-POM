@@ -12,8 +12,8 @@ const {
 const fs = require('fs');
 const path = require('path');
 
-const BrowserManager = require('../../support/browser');
-const config = require('../../support/config');
+const BrowserManager = require('../../utils/browser');
+const config = require('../../utils/config');
 const Logger = require('../../utils/logger');
 
 let sharedBrowser = null;

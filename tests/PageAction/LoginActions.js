@@ -2,7 +2,7 @@ const assert = require('assert');
 const { expect } = require('@playwright/test');
 const BasePage = require('../BaseClass/BasePage');
 const LoginPage = require('../PageObject/LoginPage');
-const config = require('../../support/config');
+const config = require('../../utils/config');
 const Logger = require('../../utils/logger');
 
 class LoginActions extends BasePage {

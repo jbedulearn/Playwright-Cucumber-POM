@@ -1,7 +1,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const config = require('../support/config');
+const config = require('./config');
 const Logger = require('./logger');
 
 /**
@@ -72,7 +72,7 @@ class TestDataReader {
    * Load login credentials from Excel.
    */
   static loadLoginExcelData(
-    excelPath = path.resolve(process.cwd(), 'test-data', 'loginData.xlsx')
+    excelPath = path.resolve(process.cwd(), 'tests', 'TestData', 'loginData.xlsx')
   ) {
     const resolvedPath = path.isAbsolute(excelPath)
       ? excelPath
@@ -511,7 +511,7 @@ class TestDataReader {
         ? rawFileName
         : fs.existsSync(path.resolve(process.cwd(), rawFileName))
           ? path.resolve(process.cwd(), rawFileName)
-          : path.resolve(process.cwd(), 'test-data', rawFileName);
+          : path.resolve(process.cwd(), 'tests', 'TestData', rawFileName);
 
       if (!fs.existsSync(resolvedPath)) {
         throw new Error(`Doctorate Excel file not found at: ${resolvedPath}`);

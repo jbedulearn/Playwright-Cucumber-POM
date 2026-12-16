@@ -4,7 +4,7 @@ const HomeActions = require('../PageAction/HomeActions');
 const AllCoursesActions = require('../PageAction/AllCoursesActions');
 const CourseEnrollmentActions = require('../PageAction/CourseEnrollmentActions');
 const TestDataReader = require('../../utils/testDataReader');
-const config = require('../../support/config');
+const config = require('../../utils/config');
 
 const enrollmentRecords = TestDataReader.loadEnrollmentExcelData();
 const couponRecords = TestDataReader.loadCouponJsonData();

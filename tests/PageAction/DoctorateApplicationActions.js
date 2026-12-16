@@ -2,7 +2,7 @@ const assert = require('assert');
 const { expect } = require('@playwright/test');
 const BasePage = require('../BaseClass/BasePage');
 const DoctorateApplicationPage = require('../PageObject/DoctorateApplicationPage');
-const config = require('../../support/config');
+const config = require('../../utils/config');
 const Logger = require('../../utils/logger');
 
 const EXPECTED_SUCCESS_MESSAGE =

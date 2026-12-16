@@ -3,7 +3,7 @@ const LoginActions = require('../PageAction/LoginActions');
 const HomeActions = require('../PageAction/HomeActions');
 const CourseDetailsActions = require('../PageAction/CourseDetailsActions');
 const CurriculumActions = require('../PageAction/CurriculumActions');
-const config = require('../../support/config');
+const config = require('../../utils/config');
 const TestDataReader = require('../../utils/testDataReader');
 const Logger = require('../../utils/logger');
 

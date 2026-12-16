@@ -5,7 +5,7 @@ const AllCoursesActions = require('../PageAction/AllCoursesActions');
 const CourseDetailsActions = require('../PageAction/CourseDetailsActions');
 const CurriculumActions = require('../PageAction/CurriculumActions');
 const TestDataReader = require('../../utils/testDataReader');
-const config = require('../../support/config');
+const config = require('../../utils/config');
 const Logger = require('../../utils/logger');
 
 let sharedStorageState;
@@ -24,7 +24,7 @@ async function navigateToGenAiDetails(page) {
   return allCoursesActions.clickViewCourseDetails();
 }
 
-const loginRecords = TestDataReader.loadLoginExcelData('test-data/loginData.xlsx');
+const loginRecords = TestDataReader.loadLoginExcelData('tests/TestData/loginData.xlsx');
 
 test.describe('Edureka End-to-End Curriculum Download and Validation (TDD E2E)', () => {
   test('TC1 - Log in and log out using Excel credentials', async ({ browser }) => {

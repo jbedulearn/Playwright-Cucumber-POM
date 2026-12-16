@@ -70,7 +70,7 @@ const coursesFeatureFiles = [
 
 const coursesCommon = {
   require: [
-    'support/world.js',
+    'utils/world.js',
     'BDD/Hooks/coursesHooks.js',
     'BDD/StepDefinitions/courseEnrollmentCouponValidation.steps.js',
     'BDD/StepDefinitions/doctorateApplicationSteps.js',

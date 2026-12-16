@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 class Logger {
-  static logDir = path.resolve(process.cwd(), 'logs');
+  static logDir = path.resolve(process.cwd(), 'reports', 'logs');
   static logFile = path.join(Logger.logDir, 'automation.log');
 
   static ensureDir(directory = Logger.logDir) {

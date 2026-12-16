@@ -29,25 +29,25 @@ const config = {
   paths: {
     downloadsDir: path.resolve(process.cwd(), 'test-results', 'downloads'),
     reportsDir: path.resolve(process.cwd(), 'reports'),
-    testDataFile: path.resolve(process.cwd(), 'test-data', 'testdata.json'),
+    testDataFile: path.resolve(process.cwd(), 'tests', 'TestData', 'testdata.json'),
     doctorateJsonDataFile: path.resolve(
       process.cwd(),
-      'test-data',
+      'tests', 'TestData',
       'doctorateApplicationTestData.json'
     ),
     doctorateExcelDataFile: path.resolve(
       process.cwd(),
-      'test-data',
+      'tests', 'TestData',
       'DoctorateApplicationTestData.xlsx'
     ),
     enrollmentExcelDataFile: path.resolve(
       process.cwd(),
-      'test-data',
+      'tests', 'TestData',
       'courseEnrollmentDetails.xlsx'
     ),
     couponJsonDataFile: path.resolve(
       process.cwd(),
-      'test-data',
+      'tests', 'TestData',
       'couponCodeTestData.json'
     ),
     screenshotsDir: path.resolve(process.cwd(), 'reports', 'screenshots')

@@ -10,8 +10,6 @@ Unified team automation repository following the standard **BDD (`@cucumber/cucu
 │   ├── features/                   # All team Gherkin feature files
 │   ├── Hooks/                      # Module-specific Cucumber lifecycle hooks
 │   └── StepDefinitions/            # Step definitions mapped to PageActions
-├── support/                        # World & config helpers for Courses/E2E BDD suite
-├── test-data/                      # Shared test data for Courses/E2E suite
 ├── tests/
 │   ├── BaseClass/                  # Shared base page utilities
 │   ├── BaseLibrary/                # Base utilities for Resources module
