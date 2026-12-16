@@ -50,3 +50,10 @@ Feature: Other Details (Education and Certifications) in Career Services
   Scenario: Prof_M3_E2E - Complete Career Services End-to-End workflow and verify persistence after refresh
     When user completes full Career Services E2E flow from Professional Details through Career Interests to Other Details
     Then Career Services summary page should retain all saved Professional Details, Career Interests, and Other Details after refresh
+
+  @Prof_M3_S10C_TC08 @DEF_Prof_M3_01 @known-defect @functional-testing @validation-testing @negative @parameterized
+  Scenario: Prof_M3_S10C_TC08 - Verify blank Degree, special-char Institute, and 56-year duration are rejected
+    When user enters degree "   ", institute "&$%^*#^(^(%^(%(^(%(%(", from "January" "1970" to "September" "2026"
+    And user clicks SAVE or FINISH button on Other Details page
+    Then Other Details should reject invalid whitespace, special characters, and 56-year duration with validation error
+    But user should stay on Other Details page

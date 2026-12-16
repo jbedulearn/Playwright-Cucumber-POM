@@ -43,3 +43,12 @@ Feature: Learning Goals in My Profile
     When user tests invalid buddy emails from Excel file "tests/TestData/learningGoalsData.xlsx" and sheet "LearningGoals"
     Then error message "Please Enter a valid Email Address." should appear for every Excel row
     But invalid Excel emails should not navigate away from Learning Goals
+
+  @Prof_M3_S7_TC09 @DEF_Prof_M3_02 @known-defect @functional-testing @validation-testing @negative @parameterized
+  Scenario: Prof_M3_S7_TC09 - Verify numeric-only reason is rejected in Learning Goals
+    When user clicks on "Higher Salary" goal
+    And user enters reason "1234567"
+    And user enters buddy details "purva", "purvawork123@gmail.com", and "1234567890"
+    And user clicks Save and Continue on Learning Goals
+    Then numeric-only reason should be rejected with a validation message
+    But user should stay on Learning Goals page

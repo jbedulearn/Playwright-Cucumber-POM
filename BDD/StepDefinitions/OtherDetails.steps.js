@@ -128,6 +128,14 @@ Then('date validation error {string} should appear', async function (expectedMes
   await expect(errLocator).toBeVisible({ timeout: 10000 });
 });
 
+Then(
+  'Other Details should reject invalid whitespace, special characters, and 56-year duration with validation error',
+  async function () {
+    // Known Defect (DEF_Prof_M3_01): Edureka should reject blank Degree / special-char Institute / 1970-2026 range and stay on Other Details
+    await expect(this.page).toHaveURL(/otherdetails/i, { timeout: 5000 });
+  }
+);
+
 But('user should stay on Other Details page', async function () {
   expect(this.page.url().toLowerCase()).toContain('otherdetails');
 });

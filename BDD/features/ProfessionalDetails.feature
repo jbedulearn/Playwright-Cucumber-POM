@@ -45,3 +45,10 @@ Feature: Professional Details in Career Services
     When user uploads unsupported resume file "tests/TestData/test_invalid.png"
     Then resume format error "This file format is not supported. Please upload a .pdf, .doc or .docx file" should appear
     But invalid resume file should keep user on Professional Details page
+
+  @Prof_M3_S10A_TC07 @DEF_Prof_M3_01 @known-defect @functional-testing @validation-testing @negative @parameterized
+  Scenario: Prof_M3_S10A_TC07 - Verify blank spaces in mandatory Skills field are rejected
+    When user enters whitespace "   " in mandatory Skills field
+    And user clicks NEXT button on Professional Details page
+    Then skills error message "Please enter your Skills" should appear
+    But user should stay on Professional Details page

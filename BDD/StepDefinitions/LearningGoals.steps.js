@@ -120,6 +120,13 @@ Then('error message {string} should appear', async function (expectedMessage) {
   await expect(errLocator).toBeVisible({ timeout: 10000 });
 });
 
+Then('numeric-only reason should be rejected with a validation message', async function () {
+  // Known Defect (DEF_Prof_M3_02): Edureka should stay on Learning Goals with a validation error instead of saving "1234567"
+  await expect(this.page).toHaveURL(/learninggoals/i, { timeout: 5000 });
+  const errVisible = await this.lgAction.po.getValidationMessage('Please').isVisible().catch(() => false);
+  expect(errVisible).toBe(true);
+});
+
 But('user should stay on Learning Goals page', async function () {
   expect(this.page.url().toLowerCase()).toContain('learninggoals');
 });

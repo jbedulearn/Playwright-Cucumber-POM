@@ -167,6 +167,12 @@ When('user leaves the mandatory Skills field blank', async function () {
   await this.pdAction.clearSkillsField();
 });
 
+When('user enters whitespace {string} in mandatory Skills field', async function (blankSpaces) {
+  // Known Defect (DEF_Prof_M3_01): Edureka should trim whitespace and show validation instead of accepting blank spaces
+  await this.pdAction.fillText(this.pdAction.po.skillsInput, blankSpaces);
+  await this.pdAction.po.skillsInput.blur();
+});
+
 Then('skills error message {string} should appear', async function (expectedMessage) {
   const errLocator = this.pdAction.po.getErrorMessage(expectedMessage);
   await expect(errLocator).toBeVisible({ timeout: 10000 });
