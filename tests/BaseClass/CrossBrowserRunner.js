@@ -1,0 +1,67 @@
+const path = require('path');
+const { spawn } = require('child_process');
+const EvidenceManager = require('./EvidenceManager');
+
+/**
+ * CrossBrowserRunner.js
+ * Runs Cucumber profiles (or any passed @tag) in parallel across Chrome, Edge, and WebKit at the same time.
+ * Generates ONE shared Run ID in the parent process so all parallel browsers share the same TestEvidence/<Date>/<RunID> folder.
+ * Usage:
+ *   node tests/BaseClass/CrossBrowserRunner.js
+ *   node tests/BaseClass/CrossBrowserRunner.js "@Prof_M3_S8_TC08"
+ */
+const projectRoot = path.join(__dirname, '../..');
+const cucumberBin = path.join(projectRoot, 'node_modules/@cucumber/cucumber/bin/cucumber.js');
+const extraArgs = process.argv.slice(2);
+const tagArg = extraArgs.find((arg) => !arg.startsWith('-'));
+const extraFlags = extraArgs.filter((arg) => arg !== tagArg);
+
+// Initialize one shared Run Date + Run ID before spawning child browser processes
+const sharedRun = EvidenceManager.ensureSharedRunContext(path.join(projectRoot, 'TestEvidence'));
+const browsers = ['chrome', 'edge', 'webkit'];
+
+function runForBrowser(browser, workerIndex) {
+  return new Promise((resolve, reject) => {
+    const args = tagArg
+      ? [cucumberBin, '-p', 'all', '--tags', tagArg, ...extraFlags]
+      : [cucumberBin, '-p', `studyplan_${browser}`, ...extraFlags];
+
+    console.log(
+      `[CrossBrowser] Starting ${browser} (W${String(workerIndex).padStart(2, '0')}, ${sharedRun.runId})${
+        tagArg ? ` with tag ${tagArg}` : ''
+      }...`
+    );
+
+    const child = spawn(process.execPath, args, {
+      cwd: projectRoot,
+      env: {
+        ...process.env,
+        BROWSER: browser,
+        BROWSER_REPORT_SUFFIX: `-${browser}`,
+        EVIDENCE_RUN_DATE: sharedRun.runDate,
+        EVIDENCE_RUN_ID: sharedRun.runId,
+        PARALLEL_WORKER_ID: String(workerIndex),
+      },
+      stdio: 'inherit',
+    });
+
+    child.on('exit', (code) => {
+      if (code === 0) {
+        console.log(`[CrossBrowser] Passed on ${browser}`);
+        resolve();
+      } else {
+        reject(new Error(`Browser "${browser}" exited with code ${code}`));
+      }
+    });
+  });
+}
+
+// Run all 3 browsers simultaneously under the same shared Run ID
+Promise.allSettled(browsers.map((browser, idx) => runForBrowser(browser, idx))).then((results) => {
+  const failed = results.filter((res) => res.status === 'rejected');
+  if (failed.length > 0) {
+    failed.forEach((item) => console.error('[CrossBrowser] Error:', item.reason.message));
+    process.exit(1);
+  }
+  console.log(`[CrossBrowser] All 3 browsers passed in parallel! Evidence: TestEvidence/${sharedRun.runDate}/${sharedRun.runId}`);
+});
