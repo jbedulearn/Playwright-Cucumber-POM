@@ -1,24 +1,38 @@
+# Dependencies
+node_modules/
+
 # Environment variables (NEVER commit credentials)
 .env
 .env.local
 
-# Node dependencies
-node_modules/
-npm-debug.log*
-package-lock.json
+# Auth & temp evidence
+.auth/
+.evidence-temp/
 
-# Test outputs and reports
+# Test outputs, reports & media
+reports/*.html
+reports/*.md
+reports/*.json
+reports/cucumber-report/
+reports/screenshots/
+reports/videos/
 reports/*
 !reports/.gitkeep
+screenshots/
+recordings/
+VideoRecording_Screenshot/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+playwright/.auth/
+user-data/
+
+# Logs & OS/IDE artifacts
 logs/
 debug.log
 *.log
-
-# Playwright & IDE files
-test-results/
-playwright-report/
-user-data/
-.vscode/
+npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db

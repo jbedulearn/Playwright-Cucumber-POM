@@ -1,368 +1,240 @@
-
-const {
-  BeforeAll,
-  AfterAll,
-  Before,
-  After,
-  BeforeStep,
-  AfterStep,
-  Status
-} = require('@cucumber/cucumber');
-
 const fs = require('fs');
 const path = require('path');
+const { BeforeAll, AfterAll, Before, After, AfterStep, setDefaultTimeout } = require('@cucumber/cucumber');
+const BrowserUtility = require('../../utils/BrowserUtility');
+const EvidenceManager = require('../../utils/EvidenceManager');
+const DateTimeUtils = require('../../utils/DateTimeUtils');
+const ReportGenerator = require('../../utils/ReportGenerator');
+const UserDetailsPageAction = require('../../tests/PageAction/UserDetailsPageAction');
 
-const BrowserManager = require('../../support/browser');
-const config = require('../../support/config');
-const Logger = require('../../utils/logger');
+// Increase Cucumber step timeout to 120 seconds for slow visual pacing and cross-browser runs
+setDefaultTimeout(120 * 1000);
+
+const rootDir = path.join(__dirname, '../..');
+const authDir = path.join(rootDir, '.auth');
+const authFile = path.join(authDir, 'state.json');
+
+const evidenceManager = new EvidenceManager(rootDir);
 
 let sharedBrowser = null;
-let sharedAuthState = null;
+let activeBrowserName = 'chrome';
 
-// Screenshot resolution
-const SCREENSHOT_SIZE = {
-  width: 1920,
-  height: 1080
-};
+BeforeAll(async function () {
+  // Pick browser from BROWSER env var or --world-parameters (chrome | chromium | edge | firefox | webkit)
+  activeBrowserName = (process.env.BROWSER || this.parameters?.browser || 'chrome').toLowerCase().trim();
+  const headless = process.env.HEADLESS === 'true';
 
-// Indian date-time timestamp
-function getTimestamp() {
-  const now = new Date();
+  sharedBrowser = await BrowserUtility.launchBrowser(activeBrowserName, headless);
 
-  const date = now.toLocaleDateString('en-CA', {
-    timeZone: 'Asia/Kolkata'
+  // Check if saved login session (.auth/state.json) is still active
+  if (fs.existsSync(authFile)) {
+    let checkContext;
+    try {
+      checkContext = await sharedBrowser.newContext({
+        storageState: authFile,
+        viewport: { width: 1366, height: 768 },
+      });
+
+      const checkPage = await checkContext.newPage();
+      await checkPage.goto('https://learning.edureka.co/my-profile', {
+        waitUntil: 'commit',
+        timeout: 30000,
+      });
+      await checkPage.locator('h4:has-text("User Details")').first().waitFor({ state: 'visible', timeout: 25000 });
+      await checkContext.close();
+      return;
+    } catch {
+      if (checkContext) await checkContext.close().catch(() => {});
+    }
+  }
+
+  // Fresh login if no saved session or session expired
+  const loginContext = await sharedBrowser.newContext({
+    viewport: { width: 1366, height: 768 },
   });
+  try {
+    const loginPage = await loginContext.newPage();
+    const action = new UserDetailsPageAction(loginPage);
+    const email = process.env.EDUREKA_EMAIL || 'purvawork123@gmail.com';
+    const password = process.env.EDUREKA_PASSWORD || 'Work@123';
+    await action.openApp();
+    await action.login(email, password);
 
-  const time = now.toLocaleTimeString('en-GB', {
-    timeZone: 'Asia/Kolkata',
-    hour12: false
-  }).replace(/:/g, '-');
-
-  return `${date}_${time}`;
-}
-
-// Safe folder and file name
-function getSafeName(name) {
-  return (name || 'Scenario')
-    .replace(/[^a-zA-Z0-9_-]/g, '_')
-    .substring(0, 80);
-}
-
-// Create browser-specific report directories
-function createReportDirectories(browserName) {
-
-  const browserReportDir = path.resolve(
-    process.cwd(),
-    'reports',
-    getSafeName(browserName)
-  );
-
-  const screenshotDir = path.join(
-    browserReportDir,
-    'screenshots'
-  );
-
-  const videoDir = path.join(
-    browserReportDir,
-    'videos'
-  );
-
-  fs.mkdirSync(screenshotDir, { recursive: true });
-  fs.mkdirSync(videoDir, { recursive: true });
-
-  return {
-    browserReportDir,
-    screenshotDir,
-    videoDir
-  };
-}
-
-// Get feature file name
-function getFeatureName(pickle) {
-
-  const uri = pickle.uri || 'Unknown_Feature';
-
-  return getSafeName(path.basename(uri));
-}
-
-// BEFORE ALL
-BeforeAll(
-  { timeout: config.timeouts.cucumberStepTimeout },
-  async function () {
-
-    Logger.ensureDir(config.paths.reportsDir);
-
-    sharedBrowser = await BrowserManager.launchBrowser();
-
-    Logger.info(
-      `Browser launched: ${config.browser.name}`
-    );
+    fs.mkdirSync(authDir, { recursive: true });
+    await loginContext.storageState({ path: authFile });
+  } finally {
+    await loginContext.close().catch(() => {});
   }
-);
-
-// BEFORE EACH SCENARIO
-Before(
-  { timeout: config.timeouts.cucumberStepTimeout },
-  async function ({ pickle }) {
-
-    // Browser name
-    this.browserName = getSafeName(
-      config.browser.name
-    );
-
-    // Create browser-specific directories
-    const {
-      screenshotDir,
-      videoDir
-    } = createReportDirectories(this.browserName);
-
-    // Feature name
-    this.featureName = getFeatureName(pickle);
-
-    // Scenario name
-    this.scenarioName = pickle.name;
-
-    this.safeScenarioName = getSafeName(pickle.name);
-
-    // Reset step counter
-    this.stepCounter = 0;
-
-    // Feature screenshot folder
-    this.featureScreenshotDir = path.join(
-      screenshotDir,
-      this.featureName
-    );
-
-    // Feature video folder
-    this.featureVideoDir = path.join(
-      videoDir,
-      this.featureName
-    );
-
-    // Scenario screenshot folder
-    this.scenarioScreenshotDir = path.join(
-      this.featureScreenshotDir,
-      this.safeScenarioName
-    );
-
-    // Scenario video folder
-    this.scenarioVideoDir = path.join(
-      this.featureVideoDir,
-      this.safeScenarioName
-    );
-
-    // Create folders without deleting previous files
-    fs.mkdirSync(this.scenarioScreenshotDir, {
-      recursive: true
-    });
-
-    fs.mkdirSync(this.scenarioVideoDir, {
-      recursive: true
-    });
-
-    // Shared browser
-    this.browser = sharedBrowser;
-
-    // Create context with video recording
-    this.context = await BrowserManager.createContext(
-      sharedBrowser,
-      sharedAuthState,
-      this.scenarioVideoDir
-    );
-
-    // Create page
-    this.page = await BrowserManager.createPage(
-      this.context
-    );
-
-    // Initialize page objects
-    this.initPages();
-
-    // TC4 identification
-    this.isTc4Scenario = pickle.tags.some(
-      tag => tag.name === '@TC4'
-    );
-
-    Logger.info(`Browser: ${this.browserName}`);
-    Logger.info(`Feature: ${this.featureName}`);
-    Logger.info(`Scenario started: ${pickle.name}`);
-
-    Logger.info(
-      `Screenshot folder: ${this.scenarioScreenshotDir}`
-    );
-
-    Logger.info(
-      `Video folder: ${this.scenarioVideoDir}`
-    );
-  }
-);
-
-// BEFORE EACH STEP
-BeforeStep(async function ({ pickleStep }) {
-
-  Logger.info(
-    `Step started: ${pickleStep.text}`
-  );
-
 });
 
-// AFTER EACH STEP
-// Capture screenshot after every executed step
-AfterStep(
-  { timeout: config.timeouts.cucumberStepTimeout },
-  async function ({ pickleStep, result }) {
+Before(async function (scenario) {
+  this.evidenceManager = evidenceManager;
+  this.evidenceMeta = evidenceManager.beginScenario(scenario, activeBrowserName);
 
-    this.stepCounter = (this.stepCounter || 0) + 1;
+  const gherkinCtx = ReportGenerator.extractGherkinScenarioContext(scenario);
+  const rawUri = scenario.gherkinDocument?.uri || '';
+  const featureFile = rawUri
+    ? path.relative(rootDir, path.resolve(rootDir, rawUri)).replace(/\\/g, '/')
+    : '';
 
-    const status = result.status === Status.FAILED
-      ? 'FAILED'
-      : result.status;
+  this._gherkinStepMetaMap = gherkinCtx.stepMetaMap;
+  this.reportRecord = {
+    runId: this.evidenceMeta.runId,
+    runDate: this.evidenceMeta.runDate,
+    testCaseId: this.evidenceMeta.testCaseId,
+    scenarioName: scenario.pickle?.name || this.evidenceMeta.scenarioName,
+    featureName: gherkinCtx.featureName,
+    featureFile,
+    scenarioLine: gherkinCtx.scenarioLine,
+    moduleName: this.evidenceMeta.moduleName,
+    category: this.evidenceMeta.testCategory,
+    browser: this.evidenceMeta.browserName,
+    workerId: this.evidenceMeta.workerId,
+    rowId: this.evidenceMeta.rowId,
+    attemptId: this.evidenceMeta.attemptId,
+    tags: (scenario.pickle?.tags || []).map((t) => t.name),
+    startedAt: new Date().toISOString(),
+    startedAtIst: DateTimeUtils.formatIstDisplayTimestamp(new Date()),
+    startedPerfMs: Date.now(),
+    steps: [],
+    testDataRows: [...gherkinCtx.autoTestDataRows],
+    screenshots: [],
+    recordings: [],
+    status: 'Passed',
+    errorMessage: '',
+    failedStep: null,
+  };
 
-    Logger.info(
-      `Step completed: ${pickleStep.text} | Status: ${status}`
-    );
-
-    try {
-
-      if (this.page && !this.page.isClosed()) {
-
-        const timestamp = getTimestamp();
-
-        const screenshotName =
-          `${this.safeScenarioName}_Step${this.stepCounter}_${timestamp}.png`;
-
-        const screenshotPath = path.join(
-          this.scenarioScreenshotDir,
-          screenshotName
-        );
-
-        // Capture screenshot in fixed resolution
-        await this.page.screenshot({
-          path: screenshotPath,
-          fullPage: false,
-          animations: 'disabled',
-          timeout: 15000
-        });
-
-        Logger.info(
-          `Screenshot saved: ${screenshotPath}`
-        );
-
-      } else {
-
-        Logger.error(
-          'Screenshot unavailable: Page is already closed.'
-        );
-
-      }
-
-    } catch (error) {
-
-      Logger.error(
-        `Screenshot capture error: ${error.message}`
-      );
-
+  this.recordReportTestData = (source, data) => {
+    if (this.reportRecord) {
+      this.reportRecord.testDataRows.push({ source, data });
     }
+  };
+
+  // Create an isolated browser context per scenario with dedicated temp video recording folder
+  const contextOptions = {
+    viewport: { width: 1366, height: 768 },
+    recordVideo: {
+      dir: this.evidenceMeta.tempVideoDir,
+      size: { width: 1280, height: 720 },
+    },
+  };
+  if (fs.existsSync(authFile)) {
+    contextOptions.storageState = authFile;
   }
-);
 
-// AFTER EACH SCENARIO
-// Save video inside browser/feature/scenario folder
-After(
-  { timeout: config.timeouts.cucumberStepTimeout },
-  async function ({ pickle, result }) {
+  this.context = await sharedBrowser.newContext(contextOptions);
+  this.page = await this.context.newPage();
 
-    const timestamp = getTimestamp();
+  // Lightweight hook helper for data-driven steps to capture row-indexed intermediate screenshots
+  this.captureStepEvidence = async (captureId = 'Step01', rowIndex = null) => {
+    return await evidenceManager.captureIntermediateScreenshot(this.page, this.evidenceMeta, captureId, rowIndex);
+  };
+});
 
-    const context = this.context;
-    const page = this.page;
+AfterStep(async function (step) {
+  if (!this.reportRecord) return;
 
-    let video = null;
+  const astId = step.pickleStep?.astNodeIds?.[0];
+  const stepMeta = (astId && this._gherkinStepMetaMap?.get(astId)) || {};
+  const durationObj = step.result?.duration || {};
+  const durationMs = Math.round(
+    (Number(durationObj.seconds) || 0) * 1000 + (Number(durationObj.nanos) || 0) / 1e6
+  );
+  const status = EvidenceManager.identifyExecutionStatus(step.result);
+  const errorMessage = step.result?.message || step.result?.exception?.message || '';
 
-    try {
+  const entry = {
+    keyword: stepMeta.keyword || 'Step',
+    text: step.pickleStep?.text || stepMeta.text || '',
+    line: stepMeta.line || this.reportRecord.scenarioLine || '-',
+    status,
+    durationMs,
+    errorMessage,
+  };
 
-      // Get video reference before closing context
-      if (page && !page.isClosed()) {
-
-        video = page.video();
-
-      }
-
-    } catch (error) {
-
-      Logger.error(
-        `Unable to get video reference: ${error.message}`
-      );
-
-    }
-
-    // Close context to finalize video
-    if (context) {
-
-      try {
-
-        await context.close();
-
-        Logger.info(
-          'Browser context closed successfully'
-        );
-
-      } catch (error) {
-
-        Logger.error(
-          `Context close error: ${error.message}`
-        );
-
-      }
-    }
-
-    // Save finalized video
-    if (video) {
-
-      try {
-
-        const videoName =
-          `${this.safeScenarioName}_${timestamp}.webm`;
-
-        const videoPath = path.join(
-          this.scenarioVideoDir,
-          videoName
-        );
-
-        await video.saveAs(videoPath);
-
-        Logger.info(
-          `Scenario video saved: ${videoPath}`
-        );
-
-      } catch (error) {
-
-        Logger.error(
-          `Video saving error: ${error.message}`
-        );
-
-      }
-    }
-
-    Logger.info(
-      `Scenario completed: ${pickle.name} | Status: ${result.status}`
-    );
+  this.reportRecord.steps.push(entry);
+  if (status !== 'Passed' && !this.reportRecord.failedStep) {
+    this.reportRecord.failedStep = entry;
+    this.reportRecord.errorMessage = errorMessage;
   }
-);
+});
 
-// AFTER ALL
+After(async function (scenario) {
+  if (!this.evidenceMeta) return;
+
+  let outcome = null;
+  try {
+    outcome = await evidenceManager.finalizeScenarioEvidence({
+      page: this.page,
+      context: this.context,
+      meta: this.evidenceMeta,
+      scenarioResult: scenario.result,
+      attachFn: typeof this.attach === 'function' ? this.attach.bind(this) : null,
+    });
+  } catch (err) {
+    console.warn(`[Evidence] Error during evidence finalization (${this.evidenceMeta.testCaseId}): ${err.message}`);
+  } finally {
+    this.page = null;
+    this.context = null;
+  }
+
+  if (this.reportRecord) {
+    this.reportRecord.status =
+      outcome?.executionStatus || EvidenceManager.identifyExecutionStatus(scenario.result);
+    this.reportRecord.durationMs = Math.max(
+      0,
+      Date.now() - (this.reportRecord.startedPerfMs || Date.now())
+    );
+    this.reportRecord.screenshots = outcome?.savedScreenshots || [];
+    this.reportRecord.recordings = outcome?.savedRecordings || [];
+    if (this.reportRecord.status !== 'Passed' && !this.reportRecord.errorMessage) {
+      this.reportRecord.errorMessage =
+        scenario.result?.message || scenario.result?.exception?.message || '';
+    }
+
+    const runTempDir = path.join(rootDir, '.evidence-temp', this.evidenceMeta.runId);
+    fs.mkdirSync(runTempDir, { recursive: true });
+    const recordsFile = path.join(runTempDir, `records_${process.pid}.jsonl`);
+    fs.appendFileSync(recordsFile, `${JSON.stringify(this.reportRecord)}\n`, 'utf8');
+  }
+});
+
 AfterAll(async function () {
+  const runId = evidenceManager.runContext.runId;
+  const runDate = evidenceManager.runContext.runDate;
+  try {
+    const records = ReportGenerator.collectRunRecords(rootDir, runId);
+    ReportGenerator.generateAllReports({
+      projectRoot: rootDir,
+      runId,
+      runDate,
+      scenarios: records,
+      silent: Boolean(process.env.CROSS_BROWSER_PARALLEL),
+    });
+
+    if (!process.env.CROSS_BROWSER_PARALLEL) {
+      const runTempDir = path.join(rootDir, '.evidence-temp', runId);
+      if (fs.existsSync(runTempDir)) {
+        for (const f of fs.readdirSync(runTempDir)) {
+          if (f.startsWith('records_') && f.endsWith('.jsonl')) {
+            fs.rmSync(path.join(runTempDir, f), { force: true });
+          }
+        }
+      }
+    }
+  } catch (err) {
+    console.warn(`[ReportGenerator] Failed to build reports in AfterAll: ${err.message}`);
+  }
 
   if (sharedBrowser) {
-
-    await sharedBrowser.close();
-
+    // Cap browser shutdown wait so AfterAll cannot hit Cucumber's step timeout
+    await Promise.race([
+      sharedBrowser.close().catch(() => {}),
+      new Promise((resolve) => setTimeout(resolve, 5000)),
+    ]);
     sharedBrowser = null;
-
   }
 
-  Logger.info(
-    `Browser closed: ${config.browser.name}`
-  );
-
+  evidenceManager.cleanupRunTempIfEmpty();
 });

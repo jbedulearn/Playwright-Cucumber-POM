@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const Logger = require('./logger');
-const ReportGenerator = require('./reportGenerator');
+const ReportGenerator = require('./mainReportGenerator');
 
 const PROJECT_ROOT = process.cwd();
 
@@ -62,6 +62,8 @@ function runBrowser(browser, options = {}) {
 
   const args = [
     cucumberPath,
+    '-p',
+    'courses',
     '--format',
     `json:${folders.json}`
   ];
