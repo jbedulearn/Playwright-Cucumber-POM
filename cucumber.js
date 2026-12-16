@@ -63,6 +63,11 @@ module.exports = {
     paths: myProfileFeatureFiles,
     reportName: 'index',
   }),
+  all_with_defects: createProfile({
+    paths: myProfileFeatureFiles,
+    includeKnownDefects: true,
+    reportName: 'index-all',
+  }),
 
   // Individual feature file profiles
   userdetails: createProfile({

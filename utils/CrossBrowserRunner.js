@@ -1,6 +1,8 @@
+const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
 const EvidenceManager = require('./EvidenceManager');
+const ReportGenerator = require('./ReportGenerator');
 
 /**
  * CrossBrowserRunner.js
@@ -41,6 +43,7 @@ function runForBrowser(browser, workerIndex) {
         EVIDENCE_RUN_DATE: sharedRun.runDate,
         EVIDENCE_RUN_ID: sharedRun.runId,
         PARALLEL_WORKER_ID: String(workerIndex),
+        CROSS_BROWSER_PARALLEL: '1',
       },
       stdio: 'inherit',
     });
@@ -58,6 +61,20 @@ function runForBrowser(browser, workerIndex) {
 
 // Run all 3 browsers simultaneously under the same shared Run ID
 Promise.allSettled(browsers.map((browser, idx) => runForBrowser(browser, idx))).then((results) => {
+  try {
+    const mergedRecords = ReportGenerator.collectRunRecords(projectRoot, sharedRun.runId);
+    ReportGenerator.generateAllReports({
+      projectRoot,
+      runId: sharedRun.runId,
+      runDate: sharedRun.runDate,
+      scenarios: mergedRecords,
+      silent: false,
+    });
+    fs.rmSync(path.join(projectRoot, '.evidence-temp', sharedRun.runId), { recursive: true, force: true });
+  } catch (err) {
+    console.warn(`[CrossBrowser] Report merge warning: ${err.message}`);
+  }
+
   const failed = results.filter((res) => res.status === 'rejected');
   if (failed.length > 0) {
     failed.forEach((item) => console.error('[CrossBrowser] Error:', item.reason.message));

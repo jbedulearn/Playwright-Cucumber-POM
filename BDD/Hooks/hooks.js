@@ -1,8 +1,10 @@
 const fs = require('fs');
 const path = require('path');
-const { BeforeAll, AfterAll, Before, After, setDefaultTimeout } = require('@cucumber/cucumber');
+const { BeforeAll, AfterAll, Before, After, AfterStep, setDefaultTimeout } = require('@cucumber/cucumber');
 const BrowserUtility = require('../../utils/BrowserUtility');
 const EvidenceManager = require('../../utils/EvidenceManager');
+const DateTimeUtils = require('../../utils/DateTimeUtils');
+const ReportGenerator = require('../../utils/ReportGenerator');
 const UserDetailsPageAction = require('../../tests/PageAction/UserDetailsPageAction');
 
 // Increase Cucumber step timeout to 120 seconds for slow visual pacing and cross-browser runs
@@ -69,6 +71,46 @@ Before(async function (scenario) {
   this.evidenceManager = evidenceManager;
   this.evidenceMeta = evidenceManager.beginScenario(scenario, activeBrowserName);
 
+  const gherkinCtx = ReportGenerator.extractGherkinScenarioContext(scenario);
+  const rawUri = scenario.gherkinDocument?.uri || '';
+  const featureFile = rawUri
+    ? path.relative(rootDir, path.resolve(rootDir, rawUri)).replace(/\\/g, '/')
+    : '';
+
+  this._gherkinStepMetaMap = gherkinCtx.stepMetaMap;
+  this.reportRecord = {
+    runId: this.evidenceMeta.runId,
+    runDate: this.evidenceMeta.runDate,
+    testCaseId: this.evidenceMeta.testCaseId,
+    scenarioName: scenario.pickle?.name || this.evidenceMeta.scenarioName,
+    featureName: gherkinCtx.featureName,
+    featureFile,
+    scenarioLine: gherkinCtx.scenarioLine,
+    moduleName: this.evidenceMeta.moduleName,
+    category: this.evidenceMeta.testCategory,
+    browser: this.evidenceMeta.browserName,
+    workerId: this.evidenceMeta.workerId,
+    rowId: this.evidenceMeta.rowId,
+    attemptId: this.evidenceMeta.attemptId,
+    tags: (scenario.pickle?.tags || []).map((t) => t.name),
+    startedAt: new Date().toISOString(),
+    startedAtIst: DateTimeUtils.formatIstDisplayTimestamp(new Date()),
+    startedPerfMs: Date.now(),
+    steps: [],
+    testDataRows: [...gherkinCtx.autoTestDataRows],
+    screenshots: [],
+    recordings: [],
+    status: 'Passed',
+    errorMessage: '',
+    failedStep: null,
+  };
+
+  this.recordReportTestData = (source, data) => {
+    if (this.reportRecord) {
+      this.reportRecord.testDataRows.push({ source, data });
+    }
+  };
+
   // Create an isolated browser context per scenario with dedicated temp video recording folder
   const contextOptions = {
     viewport: { width: 1366, height: 768 },
@@ -90,11 +132,40 @@ Before(async function (scenario) {
   };
 });
 
+AfterStep(async function (step) {
+  if (!this.reportRecord) return;
+
+  const astId = step.pickleStep?.astNodeIds?.[0];
+  const stepMeta = (astId && this._gherkinStepMetaMap?.get(astId)) || {};
+  const durationObj = step.result?.duration || {};
+  const durationMs = Math.round(
+    (Number(durationObj.seconds) || 0) * 1000 + (Number(durationObj.nanos) || 0) / 1e6
+  );
+  const status = EvidenceManager.identifyExecutionStatus(step.result);
+  const errorMessage = step.result?.message || step.result?.exception?.message || '';
+
+  const entry = {
+    keyword: stepMeta.keyword || 'Step',
+    text: step.pickleStep?.text || stepMeta.text || '',
+    line: stepMeta.line || this.reportRecord.scenarioLine || '-',
+    status,
+    durationMs,
+    errorMessage,
+  };
+
+  this.reportRecord.steps.push(entry);
+  if (status !== 'Passed' && !this.reportRecord.failedStep) {
+    this.reportRecord.failedStep = entry;
+    this.reportRecord.errorMessage = errorMessage;
+  }
+});
+
 After(async function (scenario) {
   if (!this.evidenceMeta) return;
 
+  let outcome = null;
   try {
-    await evidenceManager.finalizeScenarioEvidence({
+    outcome = await evidenceManager.finalizeScenarioEvidence({
       page: this.page,
       context: this.context,
       meta: this.evidenceMeta,
@@ -107,12 +178,63 @@ After(async function (scenario) {
     this.page = null;
     this.context = null;
   }
+
+  if (this.reportRecord) {
+    this.reportRecord.status =
+      outcome?.executionStatus || EvidenceManager.identifyExecutionStatus(scenario.result);
+    this.reportRecord.durationMs = Math.max(
+      0,
+      Date.now() - (this.reportRecord.startedPerfMs || Date.now())
+    );
+    this.reportRecord.screenshots = outcome?.savedScreenshots || [];
+    this.reportRecord.recordings = outcome?.savedRecordings || [];
+    if (this.reportRecord.status !== 'Passed' && !this.reportRecord.errorMessage) {
+      this.reportRecord.errorMessage =
+        scenario.result?.message || scenario.result?.exception?.message || '';
+    }
+
+    const runTempDir = path.join(rootDir, '.evidence-temp', this.evidenceMeta.runId);
+    fs.mkdirSync(runTempDir, { recursive: true });
+    const recordsFile = path.join(runTempDir, `records_${process.pid}.jsonl`);
+    fs.appendFileSync(recordsFile, `${JSON.stringify(this.reportRecord)}\n`, 'utf8');
+  }
 });
 
 AfterAll(async function () {
+  const runId = evidenceManager.runContext.runId;
+  const runDate = evidenceManager.runContext.runDate;
+  try {
+    const records = ReportGenerator.collectRunRecords(rootDir, runId);
+    ReportGenerator.generateAllReports({
+      projectRoot: rootDir,
+      runId,
+      runDate,
+      scenarios: records,
+      silent: Boolean(process.env.CROSS_BROWSER_PARALLEL),
+    });
+
+    if (!process.env.CROSS_BROWSER_PARALLEL) {
+      const runTempDir = path.join(rootDir, '.evidence-temp', runId);
+      if (fs.existsSync(runTempDir)) {
+        for (const f of fs.readdirSync(runTempDir)) {
+          if (f.startsWith('records_') && f.endsWith('.jsonl')) {
+            fs.rmSync(path.join(runTempDir, f), { force: true });
+          }
+        }
+      }
+    }
+  } catch (err) {
+    console.warn(`[ReportGenerator] Failed to build reports in AfterAll: ${err.message}`);
+  }
+
   if (sharedBrowser) {
-    await sharedBrowser.close().catch(() => {});
+    // Cap browser shutdown wait so AfterAll cannot hit Cucumber's step timeout
+    await Promise.race([
+      sharedBrowser.close().catch(() => {}),
+      new Promise((resolve) => setTimeout(resolve, 5000)),
+    ]);
     sharedBrowser = null;
   }
+
   evidenceManager.cleanupRunTempIfEmpty();
 });

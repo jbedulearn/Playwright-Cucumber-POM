@@ -21,7 +21,16 @@
     "test:professionaldetails": "cucumber-js -p professionaldetails",
     "test:otherdetails": "cucumber-js -p otherdetails",
     "test:careerservices": "cucumber-js -p careerservices",
-    "test:knowndefects": "cucumber-js -p knowndefects"
+    "test:knowndefects": "cucumber-js -p knowndefects",
+    "reports:generate": "node utils/ReportGenerator.js --generate",
+    "open:passed": "node utils/ReportGenerator.js --open=custom_passed",
+    "open:failed": "node utils/ReportGenerator.js --open=custom_failed",
+    "open:detailed_passed": "node utils/ReportGenerator.js --open=detailed_passed",
+    "open:detailed_failed": "node utils/ReportGenerator.js --open=detailed_failed",
+    "open:entire_custom": "node utils/ReportGenerator.js --open=custom_entire",
+    "open:entire_detailed": "node utils/ReportGenerator.js --open=detailed_entire",
+    "open:bdd_entire": "node utils/ReportGenerator.js --open=bdd_entire",
+    "open:bdd_failed": "node utils/ReportGenerator.js --open=bdd_failed"
   },
   "dependencies": {
     "@cucumber/cucumber": "^11.0.0",
