@@ -1,0 +1,29 @@
+
+{
+  "name": "edureka_resources",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test:cucumber": "cucumber-js",
+    "test:cucumber:cross-browser": "node utils/runCucumber.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "cucumber-html-reporter": "^7.2.1",
+    "playwright": "^1.65.2"
+  },
+  "dependencies": {
+    "chai": "^6.3.0"
+  }
+}
+
