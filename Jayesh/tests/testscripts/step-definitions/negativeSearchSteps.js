@@ -74,7 +74,7 @@ Then('the trimmed query should return valid diaper search results', async functi
 });
 
 When('the user submits negative search input from Excel test case {string}', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'NegativeData');
+  const data = getTestDataById(testCaseId, 'NegativeData', this.excelFilePath);
   this.currentNegativeData = data;
   await this.homeActions.enterSearchText(data.searchQuery);
   await this.homeActions.submitSearchWithEnter();
@@ -82,12 +82,12 @@ When('the user submits negative search input from Excel test case {string}', asy
 });
 
 Then('the application should handle {string} safely and remain responsive', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'NegativeData');
+  const data = getTestDataById(testCaseId, 'NegativeData', this.excelFilePath);
   await assertSafeNegativeOutcome(this, data);
 });
 
 Then('no unsafe script execution or unhandled application failure should occur for {string}', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'NegativeData');
+  const data = getTestDataById(testCaseId, 'NegativeData', this.excelFilePath);
   assert.strictEqual(this.dialogTriggered, false, `Expected zero alert execution for ${data.testCaseId}`);
   const responsive = await this.searchResultsActions.isPageResponsive();
   assert.strictEqual(responsive, true, `Expected page to remain stable for ${data.testCaseId}`);

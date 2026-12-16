@@ -29,7 +29,7 @@ When('the user applies the category filter defined in JSON filter data', async f
 });
 
 When('the user searches and applies brand filter for Excel test case {string}', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'ValidData');
+  const data = getTestDataById(testCaseId, 'ValidData', this.excelFilePath);
   await this.homeActions.enterSearchText(data.searchQuery);
   await this.homeActions.submitSearchWithEnter();
   await this.searchResultsActions.waitForResultsReady();
@@ -37,7 +37,7 @@ When('the user searches and applies brand filter for Excel test case {string}', 
 });
 
 Then('the displayed products should reflect the applied brand filter for {string}', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'ValidData');
+  const data = getTestDataById(testCaseId, 'ValidData', this.excelFilePath);
   const titles = await this.searchResultsActions.getProductTitles(5);
   assert.ok(titles.length > 0, 'Expected product cards after applying brand filter');
   const brandMatch = titles.some((t) => t.toLowerCase().includes(data.brandFilter.toLowerCase()));
@@ -45,7 +45,7 @@ Then('the displayed products should reflect the applied brand filter for {string
 });
 
 When('the user searches and applies price filter for Excel test case {string}', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'ValidData');
+  const data = getTestDataById(testCaseId, 'ValidData', this.excelFilePath);
   await this.homeActions.enterSearchText(data.searchQuery);
   await this.homeActions.submitSearchWithEnter();
   await this.searchResultsActions.waitForResultsReady();
@@ -53,7 +53,7 @@ When('the user searches and applies price filter for Excel test case {string}', 
 });
 
 Then('the displayed products should reflect the applied price filter for {string}', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'ValidData');
+  const data = getTestDataById(testCaseId, 'ValidData', this.excelFilePath);
   const prices = await this.searchResultsActions.getProductPrices(5);
   const selectedCount = await this.searchResultsActions.getSelectedFilterCount();
   assert.ok(prices.length > 0, 'Expected product prices after applying price filter');
@@ -67,7 +67,7 @@ Then('the displayed products should reflect the applied price filter for {string
 });
 
 When('the user searches and applies category filter for Excel test case {string}', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'ValidData');
+  const data = getTestDataById(testCaseId, 'ValidData', this.excelFilePath);
   await this.homeActions.enterSearchText(data.searchQuery);
   await this.homeActions.submitSearchWithEnter();
   await this.searchResultsActions.waitForResultsReady();
@@ -82,7 +82,7 @@ Then('the results should be narrowed by the selected category filter', async fun
 });
 
 When('the user searches and applies both brand and price filters for {string}', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'ValidData');
+  const data = getTestDataById(testCaseId, 'ValidData', this.excelFilePath);
   await this.homeActions.enterSearchText(data.searchQuery);
   await this.homeActions.submitSearchWithEnter();
   await this.searchResultsActions.waitForResultsReady();
@@ -91,7 +91,7 @@ When('the user searches and applies both brand and price filters for {string}', 
 });
 
 Then('the displayed results should satisfy both filters for {string}', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'ValidData');
+  const data = getTestDataById(testCaseId, 'ValidData', this.excelFilePath);
   const titles = await this.searchResultsActions.getProductTitles(5);
   const prices = await this.searchResultsActions.getProductPrices(5);
   const selectedCount = await this.searchResultsActions.getSelectedFilterCount();
@@ -106,7 +106,7 @@ Then('the displayed results should satisfy both filters for {string}', async fun
 });
 
 When('the user applies brand and price filters for {string} and removes the brand filter', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'ValidData');
+  const data = getTestDataById(testCaseId, 'ValidData', this.excelFilePath);
   await this.homeActions.enterSearchText(data.searchQuery);
   await this.homeActions.submitSearchWithEnter();
   await this.searchResultsActions.waitForResultsReady();
@@ -125,7 +125,7 @@ Then('the brand filter should be cleared while the price filter remains active',
 });
 
 When('the user applies brand and price filters for {string} and clears all filters', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'ValidData');
+  const data = getTestDataById(testCaseId, 'ValidData', this.excelFilePath);
   await this.homeActions.enterSearchText(data.searchQuery);
   await this.homeActions.submitSearchWithEnter();
   await this.searchResultsActions.waitForResultsReady();
@@ -142,7 +142,7 @@ Then('all active filters should be removed from the search results', async funct
 });
 
 When('the user searches in the brand filter for Excel negative case {string}', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'NegativeData');
+  const data = getTestDataById(testCaseId, 'NegativeData', this.excelFilePath);
   await this.homeActions.enterSearchText(data.searchQuery);
   await this.homeActions.submitSearchWithEnter();
   await this.searchResultsActions.waitForResultsReady();
@@ -150,7 +150,7 @@ When('the user searches in the brand filter for Excel negative case {string}', a
 });
 
 Then('the brand filter no-match message from Excel UI spec {string} should appear', async function (testCaseId) {
-  const uiSpec = getTestDataById(testCaseId, 'ExpectedUIData');
+  const uiSpec = getTestDataById(testCaseId, 'ExpectedUIData', this.excelFilePath);
   const errorText = await this.searchResultsActions.getBrandSearchErrorText();
   assert.strictEqual(
     errorText,

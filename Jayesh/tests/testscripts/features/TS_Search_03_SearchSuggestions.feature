@@ -1,7 +1,8 @@
 Feature: Search Suggestions and Navigation on FirstCry
 
   Background:
-    Given the user is on the FirstCry homepage
+    Given the user loads Excel test data from "data/testData.xlsx"
+    And the user is on the FirstCry homepage
 
   @positive @TS_03 @TC_SRCH_021
   Scenario: Autosuggestions appear while typing a partial keyword

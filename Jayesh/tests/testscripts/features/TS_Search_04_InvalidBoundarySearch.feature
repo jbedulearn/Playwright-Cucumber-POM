@@ -1,7 +1,8 @@
 Feature: Invalid, Empty and Boundary Search Handling on FirstCry
 
   Background:
-    Given the user is on the FirstCry homepage
+    Given the user loads Excel test data from "data/testData.xlsx"
+    And the user is on the FirstCry homepage
 
   @negative @TS_04 @TC_SRCH_031
   Scenario: Submitting an empty search query keeps the user on the homepage

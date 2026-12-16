@@ -1,7 +1,8 @@
 Feature: Search Result Filters on FirstCry
 
   Background:
-    Given the user is on the FirstCry homepage
+    Given the user loads Excel test data from "data/testData.xlsx"
+    And the user is on the FirstCry homepage
 
   @positive @TS_05 @TC_SRCH_041
   Scenario: Apply a static brand filter to search results

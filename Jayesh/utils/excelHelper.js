@@ -1,7 +1,21 @@
 const path = require('path');
 const XLSX = require('xlsx');
 
-const DEFAULT_EXCEL_PATH = path.resolve(process.cwd(), 'data', 'testData.xlsx');
+/**
+ * Resolves the Excel workbook path supplied by the feature file / caller (or EXCEL_PATH env var).
+ * No file path is hardcoded in this utility so production path changes require no code edits.
+ * @param {string} filePath
+ * @returns {string}
+ */
+function resolveExcelPath(filePath) {
+  const target = filePath || process.env.EXCEL_PATH;
+  if (!target) {
+    throw new Error(
+      'Excel file path is required. Provide the Excel path from the .feature file (or EXCEL_PATH env var).'
+    );
+  }
+  return path.isAbsolute(target) ? target : path.resolve(process.cwd(), target);
+}
 
 /**
  * Normalizes a cell value to a string, converting null/undefined to empty string.
@@ -20,14 +34,15 @@ function normalizeCellValue(value) {
  * Reads an Excel sheet into an array of row objects with all values converted to strings
  * and empty cells converted to ''.
  * @param {string} sheetName
- * @param {string} [filePath]
+ * @param {string} filePath
  * @returns {Array<Record<string, string>>}
  */
-function readExcelSheet(sheetName, filePath = DEFAULT_EXCEL_PATH) {
-  const workbook = XLSX.readFile(filePath);
+function readExcelSheet(sheetName, filePath) {
+  const resolvedPath = resolveExcelPath(filePath);
+  const workbook = XLSX.readFile(resolvedPath);
   const worksheet = workbook.Sheets[sheetName];
   if (!worksheet) {
-    throw new Error(`Sheet "${sheetName}" not found in "${filePath}". Available sheets: ${workbook.SheetNames.join(', ')}`);
+    throw new Error(`Sheet "${sheetName}" not found in "${resolvedPath}". Available sheets: ${workbook.SheetNames.join(', ')}`);
   }
 
   const rawRows = XLSX.utils.sheet_to_json(worksheet, {
@@ -51,22 +66,24 @@ function readExcelSheet(sheetName, filePath = DEFAULT_EXCEL_PATH) {
  * @param {string} [filePath]
  * @returns {Record<string, string>}
  */
-function getTestDataById(testCaseId, sheetName, filePath = DEFAULT_EXCEL_PATH) {
-  const workbook = XLSX.readFile(filePath);
+function getTestDataById(testCaseId, sheetName, filePath) {
+  const resolvedPath = resolveExcelPath(filePath);
+  const workbook = XLSX.readFile(resolvedPath);
   const sheetsToSearch = sheetName ? [sheetName] : workbook.SheetNames;
 
   for (const name of sheetsToSearch) {
-    const rows = readExcelSheet(name, filePath);
+    const rows = readExcelSheet(name, resolvedPath);
     const match = rows.find((row) => row.testCaseId === String(testCaseId));
     if (match) {
       return match;
     }
   }
 
-  throw new Error(`Test case "${testCaseId}" not found in "${filePath}" (searched: ${sheetsToSearch.join(', ')})`);
+  throw new Error(`Test case "${testCaseId}" not found in "${resolvedPath}" (searched: ${sheetsToSearch.join(', ')})`);
 }
 
 module.exports = {
+  resolveExcelPath,
   readExcelSheet,
   getTestDataById
 };

@@ -97,7 +97,7 @@ Then('the autosuggestion dropdown should close', async function () {
 });
 
 When('the user selects an autosuggestion for Excel test case {string}', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'ValidData');
+  const data = getTestDataById(testCaseId, 'ValidData', this.excelFilePath);
   await this.homeActions.typeForSuggestions(data.searchQuery);
   if (data.expectedOutcome.toLowerCase() === 'keyboard') {
     this.selectedSuggestion = await this.homeActions.selectSuggestionByKeyboard();
@@ -107,7 +107,7 @@ When('the user selects an autosuggestion for Excel test case {string}', async fu
 });
 
 When('the user types the no-match keyword from Excel negative case {string}', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'NegativeData');
+  const data = getTestDataById(testCaseId, 'NegativeData', this.excelFilePath);
   this.currentSuggestionNoMatchQuery = data.searchQuery;
   await this.homeActions.typeForSuggestions(data.searchQuery);
 });

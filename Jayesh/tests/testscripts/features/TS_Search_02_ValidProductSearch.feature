@@ -1,7 +1,8 @@
 Feature: Valid Product Search on FirstCry
 
   Background:
-    Given the user is on the FirstCry homepage
+    Given the user loads Excel test data from "data/testData.xlsx"
+    And the user is on the FirstCry homepage
 
   @positive @TS_02 @TC_SRCH_011
   Scenario: Search returns relevant results for static valid product keyword

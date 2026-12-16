@@ -21,7 +21,7 @@ Then('valid product search results should be displayed for {string}', async func
 });
 
 When('the user searches using Excel negative test case {string}', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'NegativeData');
+  const data = getTestDataById(testCaseId, 'NegativeData', this.excelFilePath);
   this.currentNegativeSearchData = data;
   await this.homeActions.enterSearchText(data.searchQuery);
   await this.homeActions.submitSearchWithEnter();
@@ -29,7 +29,7 @@ When('the user searches using Excel negative test case {string}', async function
 });
 
 Then('the application should display the unmatched query heading safely for {string}', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'NegativeData');
+  const data = getTestDataById(testCaseId, 'NegativeData', this.excelFilePath);
   const url = this.searchResultsActions.getCurrentUrl();
   const heading = (await this.searchResultsActions.getResultsHeadingText()).toLowerCase();
   assert.ok(
@@ -51,14 +51,14 @@ Then('no matching products for the invalid keyword should break the page', async
 });
 
 When('the user searches using Excel valid test case {string}', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'ValidData');
+  const data = getTestDataById(testCaseId, 'ValidData', this.excelFilePath);
   await this.homeActions.enterSearchText(data.searchQuery);
   await this.homeActions.submitSearchWithEnter();
   await this.searchResultsActions.waitForResultsReady();
 });
 
 Then('relevant search results should be displayed for {string}', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'ValidData');
+  const data = getTestDataById(testCaseId, 'ValidData', this.excelFilePath);
   const currentUrl = this.searchResultsActions.getCurrentUrl();
   const title = await this.searchResultsActions.getPageTitle();
   const heading = await this.searchResultsActions.getResultsHeadingText();

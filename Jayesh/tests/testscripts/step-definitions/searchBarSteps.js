@@ -30,12 +30,12 @@ Then('the search icon should be visible and aligned beside the search input', as
 });
 
 When('the user enters search input for Excel test case {string}', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'ValidData');
+  const data = getTestDataById(testCaseId, 'ValidData', this.excelFilePath);
   await this.homeActions.enterSearchText(data.searchQuery);
 });
 
 Then('the search input should display the entered value for {string}', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'ValidData');
+  const data = getTestDataById(testCaseId, 'ValidData', this.excelFilePath);
   const actualValue = await this.homeActions.getSearchInputValue();
   assert.strictEqual(actualValue, data.searchQuery, `Expected search input value "${data.searchQuery}"`);
 });
@@ -46,12 +46,12 @@ Then('the search control should remain visible and usable', async function () {
 });
 
 When('the user enters negative input for Excel test case {string}', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'NegativeData');
+  const data = getTestDataById(testCaseId, 'NegativeData', this.excelFilePath);
   await this.homeActions.enterSearchText(data.searchQuery);
 });
 
 Then('the search input should accept the characters for {string}', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'NegativeData');
+  const data = getTestDataById(testCaseId, 'NegativeData', this.excelFilePath);
   const actualValue = await this.homeActions.getSearchInputValue();
   assert.strictEqual(actualValue, data.searchQuery);
 });
@@ -70,7 +70,7 @@ Then('the search input should receive keyboard focus', async function () {
 });
 
 When('the user sets viewport from Excel test case {string}', async function (testCaseId) {
-  const data = getTestDataById(testCaseId, 'ExpectedUIData');
+  const data = getTestDataById(testCaseId, 'ExpectedUIData', this.excelFilePath);
   await this.homeActions.setViewport(Number(data.viewportWidth), Number(data.viewportHeight));
   await this.homeActions.openHomePage({
     width: Number(data.viewportWidth),
@@ -95,7 +95,7 @@ Then('the search input should remain visible and interactive at mobile viewport'
 });
 
 Then('the search input attributes should match the specification for {string}', async function (testCaseId) {
-  const uiSpec = getTestDataById(testCaseId, 'ExpectedUIData');
+  const uiSpec = getTestDataById(testCaseId, 'ExpectedUIData', this.excelFilePath);
   const attrs = await this.homeActions.getSearchInputAttributes();
   assert.strictEqual(attrs.id, testData.uiSpec.searchInputId);
   assert.strictEqual(attrs.type, testData.uiSpec.searchInputType);

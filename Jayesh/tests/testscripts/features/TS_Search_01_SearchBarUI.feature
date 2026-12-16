@@ -1,7 +1,8 @@
 Feature: Search Bar UI and Availability on FirstCry
 
   Background:
-    Given the user is on the FirstCry homepage
+    Given the user loads Excel test data from "data/testData.xlsx"
+    And the user is on the FirstCry homepage
 
   @positive @TS_01 @TC_SRCH_001
   Scenario: Search input is visible and enabled on homepage
