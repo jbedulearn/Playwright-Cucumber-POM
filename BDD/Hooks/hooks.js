@@ -1,14 +1,14 @@
 const fs = require('fs');
 const path = require('path');
 const { BeforeAll, Before, After, setDefaultTimeout } = require('@cucumber/cucumber');
-const { launchBrowser, closeBrowser } = require('../base-library/BrowserUtil');
-const HomePageActions = require('../page-actions/HomePageActions');
-const ContactUsPageActions = require('../page-actions/ContactUsPageActions');
+const { launchBrowser, closeBrowser } = require('../../utils/BrowserUtility');
+const HomePageActions = require('../../tests/PageAction/HomePageActions');
+const ContactUsPageActions = require('../../tests/PageAction/ContactUsPageActions');
 const {
-  initializeScreenshotFolders,
-  resolveScenarioScreenshotDir,
-  buildScreenshotFileName
-} = require('../../utils/screenshotFolderManager');
+  initializeEvidenceFolders,
+  resolveScenarioEvidenceDir,
+  buildArtifactFileName
+} = require('../../utils/EvidenceManager');
 
 // Increase Cucumber step timeout to 90 seconds to support parallel cross-browser runs
 setDefaultTimeout(90 * 1000);
@@ -27,8 +27,8 @@ BeforeAll(function () {
   const browserName = (process.env.BROWSER || 'chrome').toLowerCase().trim();
   const now = new Date();
 
-  screenshotFolders = initializeScreenshotFolders(BASE_SCREENSHOTS_DIR, browserName, now);
-  recordingFolders = initializeScreenshotFolders(BASE_RECORDINGS_DIR, browserName, now);
+  screenshotFolders = initializeEvidenceFolders(BASE_SCREENSHOTS_DIR, browserName, now);
+  recordingFolders = initializeEvidenceFolders(BASE_RECORDINGS_DIR, browserName, now);
   artifactIndex = 0;
 });
 
@@ -37,7 +37,7 @@ BeforeAll(function () {
  */
 Before(async function () {
   if (!recordingFolders) {
-    recordingFolders = initializeScreenshotFolders(BASE_RECORDINGS_DIR, process.env.BROWSER || 'chrome');
+    recordingFolders = initializeEvidenceFolders(BASE_RECORDINGS_DIR, process.env.BROWSER || 'chrome');
   }
   const { browser, context, page } = await launchBrowser(undefined, { videoDir: recordingFolders.browserRootDir });
   this.browser = browser;
@@ -59,16 +59,16 @@ After(async function (scenario) {
   }
 
   artifactIndex += 1;
-  const screenshotFileName = buildScreenshotFileName(artifactIndex, scenario);
-  const baseFileName = screenshotFileName.replace(/\.png$/i, '');
+  const screenshotFileName = buildArtifactFileName(artifactIndex, scenario, 'png');
+  const videoFileName = buildArtifactFileName(artifactIndex, scenario, 'webm');
 
   const video = this.page ? this.page.video() : null;
 
   if (this.page) {
     if (!screenshotFolders) {
-      screenshotFolders = initializeScreenshotFolders(BASE_SCREENSHOTS_DIR, process.env.BROWSER || 'chrome');
+      screenshotFolders = initializeEvidenceFolders(BASE_SCREENSHOTS_DIR, process.env.BROWSER || 'chrome');
     }
-    const targetScreenshotDir = resolveScenarioScreenshotDir(screenshotFolders, scenario);
+    const targetScreenshotDir = resolveScenarioEvidenceDir(screenshotFolders, scenario);
     const screenshotPath = path.join(targetScreenshotDir, screenshotFileName);
 
     const screenshot = await this.page.screenshot({ path: screenshotPath }).catch(() => null);
@@ -84,8 +84,8 @@ After(async function (scenario) {
     try {
       const rawVideoPath = await video.path();
       if (rawVideoPath && fs.existsSync(rawVideoPath)) {
-        const targetRecordingDir = resolveScenarioScreenshotDir(recordingFolders, scenario);
-        const finalVideoPath = path.join(targetRecordingDir, `${baseFileName}.webm`);
+        const targetRecordingDir = resolveScenarioEvidenceDir(recordingFolders, scenario);
+        const finalVideoPath = path.join(targetRecordingDir, videoFileName);
         fs.renameSync(rawVideoPath, finalVideoPath);
       }
     } catch {

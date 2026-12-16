@@ -13,7 +13,7 @@ const cucumberBin = path.join(__dirname, '..', 'node_modules', '@cucumber', 'cuc
 /**
  * Runs the Cucumber suite on a single browser as an async child process.
  * @param {string} browser
- * @returns {Promise<{ browser: string, passed: boolean, durationSec: string, output: string }>}
+ * @returns {Promise<{ browser: string, passed: boolean, durationSec: string }>}
  */
 function runBrowser(browser) {
   return new Promise((resolve) => {

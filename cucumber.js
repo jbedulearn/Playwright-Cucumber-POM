@@ -4,10 +4,10 @@ const reportFile = browserName ? `reports/cucumber-report-${browserName}.html` :
 
 module.exports = {
   default: {
-    paths: ['tests/testscripts/features/**/*.feature'],
+    paths: ['BDD/features/**/*.feature'],
     require: [
-      'tests/hooks/**/*.js',
-      'tests/testscripts/step-definitions/**/*.js'
+      'BDD/Hooks/**/*.js',
+      'BDD/StepDefinitions/**/*.js'
     ],
     format: [
       'progress-bar',

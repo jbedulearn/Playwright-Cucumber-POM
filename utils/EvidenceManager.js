@@ -1,9 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-
-// Windows-compatible ASCII separators for date (DD-MM-YY) and time (HH.MM.SS)
-const DATE_SEPARATOR = '-';
-const TIME_SEPARATOR = '.';
+const { formatDateFolder, formatTimePart } = require('./DateTimeUtils');
 
 /**
  * Normalizes a browser identifier into a capitalized display name (e.g. 'chrome' -> 'Chrome').
@@ -14,29 +11,6 @@ function formatBrowserName(browserName = 'chrome') {
   const cleaned = String(browserName).trim().toLowerCase();
   if (!cleaned) return 'Chrome';
   return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
-}
-
-/**
- * Formats a Date object as DD-MM-YY.
- * @param {Date} [date]
- * @returns {string}
- */
-function formatDateFolder(date = new Date()) {
-  const pad = (n) => String(n).padStart(2, '0');
-  const day = pad(date.getDate());
-  const month = pad(date.getMonth() + 1);
-  const year = String(date.getFullYear()).slice(-2);
-  return `${day}${DATE_SEPARATOR}${month}${DATE_SEPARATOR}${year}`;
-}
-
-/**
- * Formats a Date object as HH.MM.SS.
- * @param {Date} [date]
- * @returns {string}
- */
-function formatTimePart(date = new Date()) {
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${pad(date.getHours())}${TIME_SEPARATOR}${pad(date.getMinutes())}${TIME_SEPARATOR}${pad(date.getSeconds())}`;
 }
 
 /**
@@ -56,7 +30,7 @@ function formatTimePart(date = new Date()) {
  *   negativeDir: string
  * }}
  */
-function initializeScreenshotFolders(baseDir, browserName = process.env.BROWSER || 'chrome', now = new Date()) {
+function initializeEvidenceFolders(baseDir, browserName = process.env.BROWSER || 'chrome', now = new Date()) {
   const dateFolderName = formatDateFolder(now);
   const browserFolderName = `${formatBrowserName(browserName)}-${formatTimePart(now)}`;
 
@@ -79,14 +53,14 @@ function initializeScreenshotFolders(baseDir, browserName = process.env.BROWSER 
 }
 
 /**
- * Determines the target screenshot directory for a Cucumber scenario based on @positive / @negative tags.
+ * Determines the target directory for a Cucumber scenario based on @positive / @negative tags.
  * Falls back gracefully to the browser root folder if neither tag is present.
  *
  * @param {{ browserRootDir: string, positiveDir: string, negativeDir: string }} folders
  * @param {import('@cucumber/cucumber').ITestCaseHookParameter} [scenario]
  * @returns {string}
  */
-function resolveScenarioScreenshotDir(folders, scenario) {
+function resolveScenarioEvidenceDir(folders, scenario) {
   const tags = (scenario?.pickle?.tags || []).map((t) => String(t.name).toLowerCase());
 
   let targetDir = folders.browserRootDir;
@@ -101,26 +75,25 @@ function resolveScenarioScreenshotDir(folders, scenario) {
 }
 
 /**
- * Builds a clean, collision-free screenshot filename for a scenario.
+ * Builds a clean, collision-free artifact filename for a scenario.
  * @param {number} index
  * @param {import('@cucumber/cucumber').ITestCaseHookParameter} [scenario]
+ * @param {string} [extension]
  * @returns {string}
  */
-function buildScreenshotFileName(index, scenario) {
+function buildArtifactFileName(index, scenario, extension = 'png') {
   const prefix = String(index).padStart(2, '0');
   const status = scenario?.result?.status || 'UNKNOWN';
   const safeName = (scenario?.pickle?.name || 'scenario')
     .replace(/[^a-zA-Z0-9_-]+/g, '_')
     .replace(/^_+|_+$/g, '')
     .slice(0, 80);
-  return `${prefix}_${safeName}_${status}.png`;
+  return `${prefix}_${safeName}_${status}.${extension}`;
 }
 
 module.exports = {
   formatBrowserName,
-  formatDateFolder,
-  formatTimePart,
-  initializeScreenshotFolders,
-  resolveScenarioScreenshotDir,
-  buildScreenshotFileName
+  initializeEvidenceFolders,
+  resolveScenarioEvidenceDir,
+  buildArtifactFileName
 };

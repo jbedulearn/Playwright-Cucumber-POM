@@ -61,7 +61,7 @@ async function launchBrowser(browserName = process.env.BROWSER || 'chrome', opti
 }
 
 /**
- * Safely closes page, browser context, and browser instance.
+ * Safely closes browser context/page and browser instance.
  * @param {import('playwright').Browser} browser
  * @param {import('playwright').BrowserContext} context
  * @param {import('playwright').Page} page

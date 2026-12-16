@@ -1,5 +1,5 @@
-const BasePage = require('../base-library/BasePage');
-const HomePageObject = require('../page-objects/HomePageObject');
+const BasePage = require('../BaseClass/BasePage');
+const HomePageObject = require('../PageObject/HomePageObject');
 
 /**
  * Page Actions for the Edureka Homepage.
@@ -40,9 +40,9 @@ class HomePageActions extends BasePage {
    * @returns {Promise<{ url: string }>}
    */
   async goToContactUs() {
+    await this.page.waitForLoadState('load').catch(() => {});
     await this.page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await this.elements.contactUsLink.waitFor({ state: 'visible', timeout: 30000 });
-    await this.elements.contactUsLink.scrollIntoViewIfNeeded();
     await this.elements.contactUsLink.click({ noWaitAfter: true });
     await this.page.waitForURL(/contact-us/i, { waitUntil: 'domcontentloaded', timeout: 30000 });
     return {
@@ -54,9 +54,9 @@ class HomePageActions extends BasePage {
    * Scrolls to the footer and clicks the footer Contact Us link.
    */
   async openContactUsFromFooter() {
+    await this.page.waitForLoadState('load').catch(() => {});
     await this.page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await this.elements.footerContactUsLink.waitFor({ state: 'visible', timeout: 30000 });
-    await this.elements.footerContactUsLink.scrollIntoViewIfNeeded();
     await this.elements.footerContactUsLink.click({ noWaitAfter: true });
     await this.page.waitForURL(/contact-us/i, { waitUntil: 'domcontentloaded', timeout: 30000 });
   }

@@ -16,11 +16,11 @@
     "test:chrome": "cross-env BROWSER=chrome npx cucumber-js",
     "test:firefox": "cross-env BROWSER=firefox npx cucumber-js",
     "test:edge": "cross-env BROWSER=edge npx cucumber-js",
-    "test:all": "node utils/runCrossBrowser.js",
-    "test:all:headed": "node utils/runCrossBrowser.js --headed",
-    "test:parallel": "node utils/runCrossBrowser.js",
-    "test:parallel:headed": "node utils/runCrossBrowser.js --headed",
-    "test:sequential": "node utils/runCrossBrowser.js --sequential"
+    "test:all": "node utils/CrossBrowserRunner.js",
+    "test:all:headed": "node utils/CrossBrowserRunner.js --headed",
+    "test:parallel": "node utils/CrossBrowserRunner.js",
+    "test:parallel:headed": "node utils/CrossBrowserRunner.js --headed",
+    "test:sequential": "node utils/CrossBrowserRunner.js --sequential"
   },
   "devDependencies": {
     "@cucumber/cucumber": "^12.0.0",

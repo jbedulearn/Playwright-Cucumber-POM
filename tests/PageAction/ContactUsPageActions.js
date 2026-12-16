@@ -1,5 +1,5 @@
-const BasePage = require('../base-library/BasePage');
-const ContactUsPageObject = require('../page-objects/ContactUsPageObject');
+const BasePage = require('../BaseClass/BasePage');
+const ContactUsPageObject = require('../PageObject/ContactUsPageObject');
 
 /**
  * Page Actions for the Edureka Contact Us Page.
