@@ -1,0 +1,15 @@
+node_modules/
+reports/*.html
+reports/*.json
+screenshots/
+recordings/
+test-results/
+playwright-report/
+.auth/
+.env
+
+# Generated test evidence
+/TestEvidence/
+
+# Temporary evidence files
+/.evidence-temp/
