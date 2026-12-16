@@ -4,7 +4,7 @@ const HomeActions = require('../PageAction/HomeActions');
 const AllCoursesActions = require('../PageAction/AllCoursesActions');
 const DoctorateApplicationActions = require('../PageAction/DoctorateApplicationActions');
 const TestDataReader = require('../../utils/testDataReader');
-const config = require('../../support/config');
+const config = require('../../utils/config');
 const Logger = require('../../utils/logger');
 
 const jsonRecords = TestDataReader.loadDoctorateTestData('JSON');

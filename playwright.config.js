@@ -1,5 +1,5 @@
 const { defineConfig } = require('@playwright/test');
-const config = require('./support/config');
+const config = require('./utils/config');
 
 module.exports = defineConfig({
   testDir: './tests/TestScript',

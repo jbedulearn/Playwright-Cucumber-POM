@@ -6,18 +6,18 @@ End-to-end automation framework for **Edureka** (`https://www.edureka.co/`) supp
 - `BDD/features/edureka_e2e.feature` – Unified Gherkin E2E feature covering Login (`@TC1`), Static UI & URLs (`@TC2`), Positive Curriculum Download (`@TC3`), and Negative Validation (`@TC4`)
 - `BDD/Hooks/hooks.js` – Cucumber lifecycle hooks (`BeforeAll`, `Before`, `BeforeStep`, `AfterStep`, `After`, `AfterAll`)
 - `BDD/StepDefinitions/e2eSteps.js` – Cucumber step definitions mapped to `PageAction` methods
-- `support/` – Central static configuration (`config.js`), browser launcher (`browser.js`), and Cucumber World (`world.js`)
+- `utils/` – Central static configuration (`config.js`), browser launcher (`browser.js`), and Cucumber World (`world.js`)
 - `tests/BaseClass/` – Shared Playwright base helpers (`BasePage.js`)
 - `tests/PageObject/` – Locators only (`LoginPage.js`, `HomePage.js`, `AllCoursesPage.js`, `CourseDetailsPage.js`, `CurriculumPage.js`)
 - `tests/PageAction/` – Actions & assertions (`LoginActions.js`, `HomeActions.js`, `AllCoursesActions.js`, `CourseDetailsActions.js`, `CurriculumActions.js`)
 - `tests/TestScript/` – TDD Playwright Test specs (`tc01_*.spec.js` .. `tc06_edurekaE2E.spec.js`)
-- `test-data/testdata.json` – External JSON test record (`email`, `mobileNo`)
+- `tests/TestData/testdata.json` – External JSON test record (`email`, `mobileNo`)
 
 ## Setup (Windows PowerShell)
 ```powershell
 npm install
 npx playwright install chromium firefox webkit
-# Browser defaults and other settings are configured in support/config.js; set BROWSER to override the BDD browser.
+# Browser defaults and other settings are configured in utils/config.js; set BROWSER to override the BDD browser.
 ```
 
 Login credentials are read from the current PowerShell session. Replace the

@@ -10,7 +10,7 @@ module.exports = {
     paths: ['BDD/features/*.feature'],
 
     require: [
-      'support/world.js',
+      'utils/world.js',
       'BDD/Hooks/hooks.js',
       'BDD/StepDefinitions/*.js'
     ],

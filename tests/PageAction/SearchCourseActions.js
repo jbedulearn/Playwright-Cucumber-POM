@@ -3,7 +3,7 @@ const { expect } = require('@playwright/test');
 const BasePage = require('../BaseClass/BasePage');
 const SearchCoursePage = require('../PageObject/SearchCoursePage');
 const HomePage = require('../PageObject/HomePage');
-const config = require('../../support/config');
+const config = require('../../utils/config');
 const Logger = require('../../utils/logger');
 
 /**

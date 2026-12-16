@@ -1,6 +1,6 @@
 const BasePage = require('../BaseClass/BasePage');
 const AllCoursesPage = require('../PageObject/AllCoursesPage');
-const config = require('../../support/config');
+const config = require('../../utils/config');
 const Logger = require('../../utils/logger');
 
 /**

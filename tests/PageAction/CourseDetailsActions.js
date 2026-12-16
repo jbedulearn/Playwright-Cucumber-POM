@@ -1,7 +1,7 @@
 const assert = require('assert');
 const BasePage = require('../BaseClass/BasePage');
 const CourseDetailsPage = require('../PageObject/CourseDetailsPage');
-const config = require('../../support/config');
+const config = require('../../utils/config');
 const Logger = require('../../utils/logger');
 
 /**

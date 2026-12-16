@@ -3,8 +3,8 @@ const assert = require('assert');
 const { expect } = require('@playwright/test');
 const BasePage = require('../BaseClass/BasePage');
 const CourseEnrollmentPage = require('../PageObject/CourseEnrollmentPage');
-const BrowserManager = require('../../support/browser');
-const config = require('../../support/config');
+const BrowserManager = require('../../utils/browser');
+const config = require('../../utils/config');
 const Logger = require('../../utils/logger');
 
 /**
