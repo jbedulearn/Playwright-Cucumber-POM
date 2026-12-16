@@ -57,8 +57,10 @@ Then(
 // 4. DATA-DRIVEN #1 - EXCEL (.xlsx): Company, Job Level & Industry
 // ==================================================
 
-When('user fills and saves Professional Details from Excel file {string}', async function (fileName) {
-  const excelRows = DataReader.readExcelData(fileName, 'ProfessionalDetails');
+When(
+  'user fills and saves Professional Details from Excel file {string} and sheet {string}',
+  async function (filePath, sheetName) {
+    const excelRows = DataReader.readExcelData(filePath, sheetName);
   this.pdExcelResults = [];
 
   for (const row of excelRows) {

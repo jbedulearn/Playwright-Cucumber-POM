@@ -16,21 +16,21 @@ Feature: Professional Details in Career Services
 
   @Prof_M3_S10A_TC03 @functional-testing @positive @data-driven @excel
   Scenario: Prof_M3_S10A_TC03_Excel - Save multiple Company, Job Level, and Industry combinations using Excel file
-    When user fills and saves Professional Details from Excel file "professionalDetailsData.xlsx"
+    When user fills and saves Professional Details from Excel file "tests/TestData/professionalDetailsData.xlsx" and sheet "ProfessionalDetails"
     Then all Excel Professional Details rows should save and persist on Professional Details tab
 
   @Prof_M3_S10A_TC05 @functional-testing @positive @data-driven @json
   Scenario: Prof_M3_S10A_TC05_JSON - Save and verify multiple valid LinkedIn Profile URLs using JSON file
-    When user saves valid LinkedIn Profile URLs from JSON file "professionalDetailsData.json"
+    When user saves valid LinkedIn Profile URLs from JSON file "tests/TestData/professionalDetailsData.json"
     Then all JSON LinkedIn Profile URLs should save and persist on Professional Details tab
 
   @Prof_M3_S10A_TC06 @functional-testing @positive @data-driven @datatable
   Scenario: Prof_M3_S10A_TC06_DataTable - Upload valid Resume formats (PDF, DOC, DOCX) using Cucumber DataTable
     When user uploads valid Resume formats and saves Professional Details using table data
-      | resumeFile         |
-      | Purva_Resume.pdf   |
-      | Purva_Resume.doc   |
-      | Purva_Resume.docx  |
+      | resumeFile                       |
+      | tests/TestData/Purva_Resume.pdf  |
+      | tests/TestData/Purva_Resume.doc  |
+      | tests/TestData/Purva_Resume.docx |
     Then all valid Resume formats should upload without format error and move to Career Interests page
 
   @Prof_M3_S10A_TC10 @functional-testing @validation-testing @negative @static
@@ -42,6 +42,6 @@ Feature: Professional Details in Career Services
 
   @Prof_M3_S10A_TC08 @functional-testing @validation-testing @negative @parameterized
   Scenario: Prof_M3_S10A_TC08 - Check error when unsupported resume file format is uploaded
-    When user uploads unsupported resume file "test_invalid.png"
+    When user uploads unsupported resume file "tests/TestData/test_invalid.png"
     Then resume format error "This file format is not supported. Please upload a .pdf, .doc or .docx file" should appear
     But invalid resume file should keep user on Professional Details page

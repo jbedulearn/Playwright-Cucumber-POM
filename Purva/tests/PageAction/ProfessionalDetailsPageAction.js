@@ -1,6 +1,6 @@
-const path = require('path');
 const { expect } = require('@playwright/test');
 const BaseClass = require('../BaseClass/BaseClass');
+const DataReader = require('../BaseClass/DataReader');
 const ProfessionalDetailsPageObject = require('../PageObject/ProfessionalDetailsPageObject');
 
 /**
@@ -62,9 +62,9 @@ class ProfessionalDetailsPageAction extends BaseClass {
     await this.po.skillsInput.blur();
   }
 
-  // Upload a test file from tests/TestData/ into Resume input
-  async uploadResumeFile(fileName) {
-    const filePath = path.join(__dirname, '../TestData', fileName);
+  // Upload a test file from feature-provided path into Resume input
+  async uploadResumeFile(filePathInput) {
+    const filePath = DataReader.resolveFilePath(filePathInput);
     await this.po.resumeFileInput.setInputFiles(filePath);
     await this.pauseForVisibility(800);
   }

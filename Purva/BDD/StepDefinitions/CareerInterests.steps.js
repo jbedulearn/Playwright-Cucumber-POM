@@ -66,8 +66,10 @@ Then(
 // 4. DATA-DRIVEN #1 - EXCEL (.xlsx): Job Type, Employment & Location Combinations
 // ==================================================
 
-When('user fills and saves Career Interests from Excel file {string}', async function (fileName) {
-  const excelRows = DataReader.readExcelData(fileName, 'CareerInterests');
+When(
+  'user fills and saves Career Interests from Excel file {string} and sheet {string}',
+  async function (filePath, sheetName) {
+    const excelRows = DataReader.readExcelData(filePath, sheetName);
   this.ciExcelUrls = [];
 
   for (const row of excelRows) {

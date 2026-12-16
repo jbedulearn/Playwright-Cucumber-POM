@@ -222,8 +222,10 @@ Then('all DataTable Study Plan schedules should save and display on Personalize 
   }
 });
 
-When('user tests invalid study schedules from Excel file {string}', async function (fileName) {
-  const excelRows = DataReader.readExcelData(fileName, 'StudyPlan');
+When(
+  'user tests invalid study schedules from Excel file {string} and sheet {string}',
+  async function (filePath, sheetName) {
+    const excelRows = DataReader.readExcelData(filePath, sheetName);
   this.spExcelTotal = excelRows.length;
   this.spExcelMatched = 0;
 

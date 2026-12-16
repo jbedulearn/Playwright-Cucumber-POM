@@ -20,15 +20,15 @@ Feature: Other Details (Education and Certifications) in Career Services
 
   @Prof_M3_S10C_TC05 @functional-testing @positive @data-driven @excel
   Scenario: Prof_M3_S10C_TC05_Excel - Add and save multiple degrees simultaneously using Excel file and verify persistence
-    When user adds multiple degrees simultaneously from Excel file "otherDetailsData.xlsx"
+    When user adds multiple degrees simultaneously from Excel file "tests/TestData/otherDetailsData.xlsx" and sheet "OtherDetails"
     And user clicks SAVE or FINISH button on Other Details page
-    Then all Excel degrees from "otherDetailsData.xlsx" should persist without overwrite after reload
+    Then all Excel degrees from "tests/TestData/otherDetailsData.xlsx" and sheet "OtherDetails" should persist without overwrite after reload
 
   @Prof_M3_S10C_TC06 @functional-testing @positive @data-driven @json
   Scenario: Prof_M3_S10C_TC06_JSON - Add and save multiple certifications using JSON file without overwrite
-    When user adds multiple certifications from JSON file "otherDetailsData.json"
+    When user adds multiple certifications from JSON file "tests/TestData/otherDetailsData.json"
     And user clicks SAVE or FINISH button on Other Details page
-    Then all JSON certifications from "otherDetailsData.json" should persist without overwrite after reload
+    Then all JSON certifications from "tests/TestData/otherDetailsData.json" should persist without overwrite after reload
 
   @Prof_M3_S10C_TC04 @functional-testing @positive @data-driven @datatable
   Scenario: Prof_M3_S10C_TC04_DataTable - Toggle Highest Educational Qualification radio across multiple degrees using DataTable

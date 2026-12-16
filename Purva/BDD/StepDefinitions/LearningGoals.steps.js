@@ -78,8 +78,10 @@ Then('all JSON records should save and redirect properly', async function () {
   }
 });
 
-When('user tests invalid buddy emails from Excel file {string}', async function (fileName) {
-  const excelRows = DataReader.readExcelData(fileName, 'LearningGoals');
+When(
+  'user tests invalid buddy emails from Excel file {string} and sheet {string}',
+  async function (filePath, sheetName) {
+    const excelRows = DataReader.readExcelData(filePath, sheetName);
   this.excelTotalRows = excelRows.length;
   this.excelErrorMessages = [];
 

@@ -25,7 +25,7 @@ Feature: Study Plan in My Profile Personalize
 
   @Prof_M3_S8_TC04 @functional-testing @positive @data-driven @json
   Scenario: Prof_M3_S8_TC04_JSON - Save multiple 1-day and 2-day study plans using JSON test data
-    When user saves study schedules from JSON file "studyPlanData.json"
+    When user saves study schedules from JSON file "tests/TestData/studyPlanData.json"
     Then all Study Plan JSON schedules should save and return to Personalize My Profile page
 
   @Prof_M3_S8_TC04_DT @functional-testing @positive @data-driven @datatable
@@ -52,6 +52,6 @@ Feature: Study Plan in My Profile Personalize
 
   @Prof_M3_S8_TC09 @functional-testing @validation-testing @negative @data-driven @excel
   Scenario: Prof_M3_S8_TC09_Excel - Check invalid study intervals using Excel test data
-    When user tests invalid study schedules from Excel file "studyPlanData.xlsx"
+    When user tests invalid study schedules from Excel file "tests/TestData/studyPlanData.xlsx" and sheet "StudyPlan"
     Then day-wise interval error should appear for every Study Plan Excel row
     But user should remain on Step 3 Study Plan

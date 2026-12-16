@@ -17,13 +17,18 @@ Feature: Career Interests in Career Services
     And saved Career Interests city "Pune" and CTC "3-5 LPA" should persist after returning and reloading
 
   @Prof_M3_S10B_TC06 @functional-testing @positive @data-driven @excel
-  Scenario: Prof_M3_S10B_TC06_Excel - Save multiple Job Type, Employment, and Location combinations using Excel file
-    When user fills and saves Career Interests from Excel file "careerInterestsData.xlsx"
+  Scenario Outline: Prof_M3_S10B_TC06_Excel - Save multiple Job Type, Employment, and Location combinations using Excel sheets
+    When user fills and saves Career Interests from Excel file "<excelPath>" and sheet "<sheetName>"
     Then all Excel Career Interests rows should save and move to Other Details page
+
+    Examples:
+      | excelPath                               | sheetName            |
+      | tests/TestData/careerInterestsData.xlsx | CareerInterests      |
+      | tests/TestData/careerInterestsData.xlsx | CareerInterests_Set2 |
 
   @Prof_M3_S10B_TC05 @functional-testing @positive @data-driven @json
   Scenario: Prof_M3_S10B_TC05_JSON - Verify CTC ranges and Relocation Yes/No Preferred City dependency using JSON file
-    When user tests CTC and Relocation Yes/No dependency from JSON file "careerInterestsData.json"
+    When user tests CTC and Relocation Yes/No dependency from JSON file "tests/TestData/careerInterestsData.json"
     Then Preferred City should show on Yes, hide on No, and block saving if Yes is submitted without Preferred City
 
   @Prof_M3_S10B_TC04_DT @functional-testing @positive @data-driven @datatable

@@ -73,16 +73,22 @@ Then('saved Other Details degree {string} should persist after page reload', asy
 // 4. DATA-DRIVEN #1 - EXCEL (.xlsx): Multiple Degrees Added Simultaneously
 // ==================================================
 
-When('user adds multiple degrees simultaneously from Excel file {string}', async function (fileName) {
-  this.odExcelRows = DataReader.readExcelData(fileName, 'OtherDetails');
-  await this.odAction.fillMultipleDegrees(this.odExcelRows);
-});
+When(
+  'user adds multiple degrees simultaneously from Excel file {string} and sheet {string}',
+  async function (filePath, sheetName) {
+    this.odExcelRows = DataReader.readExcelData(filePath, sheetName);
+    await this.odAction.fillMultipleDegrees(this.odExcelRows);
+  }
+);
 
-Then('all Excel degrees from {string} should persist without overwrite after reload', async function (fileName) {
-  await expect(this.page).toHaveURL(/mycourses|my-profile/i, { timeout: 30000 });
-  const rows = this.odExcelRows || DataReader.readExcelData(fileName, 'OtherDetails');
-  await this.odAction.verifyMultipleDegreesPersisted(rows);
-});
+Then(
+  'all Excel degrees from {string} and sheet {string} should persist without overwrite after reload',
+  async function (filePath, sheetName) {
+    await expect(this.page).toHaveURL(/mycourses|my-profile/i, { timeout: 30000 });
+    const rows = this.odExcelRows || DataReader.readExcelData(filePath, sheetName);
+    await this.odAction.verifyMultipleDegreesPersisted(rows);
+  }
+);
 
 // ==================================================
 // 5. DATA-DRIVEN #2 - JSON (.json): Multiple Certifications Added Without Overwrite

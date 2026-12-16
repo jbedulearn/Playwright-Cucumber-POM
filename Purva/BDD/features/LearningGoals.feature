@@ -35,11 +35,11 @@ Feature: Learning Goals in My Profile
 
   @Prof_M3_S7_TC04 @functional-testing @positive @data-driven @json
   Scenario: Prof_M3_S7_TC04_JSON - Save multiple learning goals using JSON test data
-    When user fills and saves learning goals from JSON file "learningGoalsData.json"
+    When user fills and saves learning goals from JSON file "tests/TestData/learningGoalsData.json"
     Then all JSON records should save and redirect properly
 
   @Prof_M3_S7_TC08 @functional-testing @validation-testing @negative @data-driven @excel
   Scenario: Prof_M3_S7_TC08_Excel - Check invalid buddy emails using Excel test data
-    When user tests invalid buddy emails from Excel file "learningGoalsData.xlsx"
+    When user tests invalid buddy emails from Excel file "tests/TestData/learningGoalsData.xlsx" and sheet "LearningGoals"
     Then error message "Please Enter a valid Email Address." should appear for every Excel row
     But invalid Excel emails should not navigate away from Learning Goals
