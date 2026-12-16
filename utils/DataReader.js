@@ -22,12 +22,12 @@ class DataReader {
       return fromCwd;
     }
 
-    const fromProjectRoot = path.resolve(__dirname, '../..', filePathInput);
+    const fromProjectRoot = path.resolve(__dirname, '..', filePathInput);
     if (fs.existsSync(fromProjectRoot)) {
       return fromProjectRoot;
     }
 
-    const fromTestData = path.resolve(__dirname, '../TestData', filePathInput);
+    const fromTestData = path.resolve(__dirname, '../tests/TestData', filePathInput);
     if (fs.existsSync(fromTestData)) {
       return fromTestData;
     }

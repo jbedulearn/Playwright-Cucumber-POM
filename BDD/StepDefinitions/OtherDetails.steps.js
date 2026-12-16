@@ -4,7 +4,7 @@ const { expect } = require('@playwright/test');
 const OtherDetailsPageAction = require('../../tests/PageAction/OtherDetailsPageAction');
 const ProfessionalDetailsPageAction = require('../../tests/PageAction/ProfessionalDetailsPageAction');
 const CareerInterestsPageAction = require('../../tests/PageAction/CareerInterestsPageAction');
-const DataReader = require('../../tests/BaseClass/DataReader');
+const DataReader = require('../../utils/DataReader');
 
 // ==================================================
 // 1. COMMON BACKGROUND - NAVIGATION

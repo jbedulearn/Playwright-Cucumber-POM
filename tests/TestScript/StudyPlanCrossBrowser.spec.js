@@ -1,7 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
-const EvidenceManager = require('../BaseClass/EvidenceManager');
+const DateTimeUtils = require('../../utils/DateTimeUtils');
+const EvidenceManager = require('../../utils/EvidenceManager');
 const StudyPlanPageAction = require('../PageAction/StudyPlanPageAction');
 const UserDetailsPageAction = require('../PageAction/UserDetailsPageAction');
 
@@ -33,28 +34,17 @@ test.describe('Study Plan Cross-Browser Validation', () => {
     expect(page.url().toLowerCase()).toContain('studyplans');
   });
 
-  // Route Playwright Test screenshots and videos into standardized TestEvidence hierarchy
+  // Route Playwright Test screenshots and videos into standardized screenshots/ and recordings/ hierarchy
   test.afterEach(async ({ page, context }, testInfo) => {
     const normalizedBrowser = EvidenceManager.normalizeBrowserName(testInfo.project.name);
     const executionStatus = testInfo.status === 'passed' ? 'Passed' : 'Failed';
     const workerId = EvidenceManager.formatWorkerId(testInfo.workerIndex);
     const attemptId = `A${String((testInfo.retry || 0) + 1).padStart(2, '0')}`;
-    const filePrefix = `Prof_M3_S8_TC08_CheckEndTimeEarlierStart_R01_${workerId}_${attemptId}`;
+    const timestampToken = DateTimeUtils.formatIstFileTimestamp();
+    const filePrefix = `Prof_M3_S8_TC08_CheckEndTimeEarlierStart_${normalizedBrowser}_${timestampToken}_${executionStatus}_R01_${workerId}_${attemptId}`;
 
-    const screenshotDir = evidenceManager.ensureEvidenceFolder(
-      'Screenshots',
-      'StudyPlan',
-      normalizedBrowser,
-      'Negative',
-      executionStatus
-    );
-    const recordingDir = evidenceManager.ensureEvidenceFolder(
-      'Recordings',
-      'StudyPlan',
-      normalizedBrowser,
-      'Negative',
-      executionStatus
-    );
+    const screenshotDir = evidenceManager.ensureEvidenceFolder('Screenshots', 'StudyPlan', 'Negative');
+    const recordingDir = evidenceManager.ensureEvidenceFolder('Recordings', 'StudyPlan', 'Negative');
 
     try {
       if (page && !page.isClosed()) {

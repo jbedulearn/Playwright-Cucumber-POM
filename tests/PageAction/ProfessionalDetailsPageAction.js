@@ -1,6 +1,6 @@
 const { expect } = require('@playwright/test');
 const BaseClass = require('../BaseClass/BaseClass');
-const DataReader = require('../BaseClass/DataReader');
+const DataReader = require('../../utils/DataReader');
 const ProfessionalDetailsPageObject = require('../PageObject/ProfessionalDetailsPageObject');
 
 /**

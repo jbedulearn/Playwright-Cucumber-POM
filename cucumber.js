@@ -1,9 +1,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const EvidenceManager = require('./tests/BaseClass/EvidenceManager');
+const EvidenceManager = require('./utils/EvidenceManager');
 
 // Generate shared Run Date and Run ID once in coordinator process before any parallel workers spawn
-EvidenceManager.ensureSharedRunContext(path.resolve(__dirname, 'TestEvidence'));
+EvidenceManager.ensureSharedRunContext(path.resolve(__dirname, '.evidence-temp'));
 
 const common = {
   require: ['BDD/StepDefinitions/**/*.js', 'BDD/Hooks/**/*.js'],

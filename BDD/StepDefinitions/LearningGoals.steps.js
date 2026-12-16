@@ -2,7 +2,7 @@ const { Given, When, Then } = require('@cucumber/cucumber');
 const But = Then; // Cucumber.js handles Gherkin "But" steps via Then
 const { expect } = require('@playwright/test');
 const LearningGoalsPageAction = require('../../tests/PageAction/LearningGoalsPageAction');
-const DataReader = require('../../tests/BaseClass/DataReader');
+const DataReader = require('../../utils/DataReader');
 
 // ==========================================
 // 1. Navigation Steps

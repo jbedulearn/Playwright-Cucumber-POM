@@ -7,17 +7,17 @@ const EvidenceManager = require('./EvidenceManager');
  * Runs Cucumber profiles (or any passed @tag) in parallel across Chrome, Edge, and WebKit at the same time.
  * Generates ONE shared Run ID in the parent process so all parallel browsers share the same TestEvidence/<Date>/<RunID> folder.
  * Usage:
- *   node tests/BaseClass/CrossBrowserRunner.js
- *   node tests/BaseClass/CrossBrowserRunner.js "@Prof_M3_S8_TC08"
+ *   node utils/CrossBrowserRunner.js
+ *   node utils/CrossBrowserRunner.js "@Prof_M3_S8_TC08"
  */
-const projectRoot = path.join(__dirname, '../..');
+const projectRoot = path.join(__dirname, '..');
 const cucumberBin = path.join(projectRoot, 'node_modules/@cucumber/cucumber/bin/cucumber.js');
 const extraArgs = process.argv.slice(2);
 const tagArg = extraArgs.find((arg) => !arg.startsWith('-'));
 const extraFlags = extraArgs.filter((arg) => arg !== tagArg);
 
 // Initialize one shared Run Date + Run ID before spawning child browser processes
-const sharedRun = EvidenceManager.ensureSharedRunContext(path.join(projectRoot, 'TestEvidence'));
+const sharedRun = EvidenceManager.ensureSharedRunContext(path.join(projectRoot, '.evidence-temp'));
 const browsers = ['chrome', 'edge', 'webkit'];
 
 function runForBrowser(browser, workerIndex) {
@@ -63,5 +63,7 @@ Promise.allSettled(browsers.map((browser, idx) => runForBrowser(browser, idx))).
     failed.forEach((item) => console.error('[CrossBrowser] Error:', item.reason.message));
     process.exit(1);
   }
-  console.log(`[CrossBrowser] All 3 browsers passed in parallel! Evidence: TestEvidence/${sharedRun.runDate}/${sharedRun.runId}`);
+  console.log(
+    `[CrossBrowser] All 3 browsers passed in parallel! Screenshots: screenshots/${sharedRun.runDate} | Recordings: recordings/${sharedRun.runDate}`
+  );
 });

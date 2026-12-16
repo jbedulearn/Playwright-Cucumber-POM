@@ -4,7 +4,7 @@ const But = Then;
 const { expect } = require('@playwright/test');
 
 const StudyPlanPageAction = require('../../tests/PageAction/StudyPlanPageAction');
-const DataReader = require('../../tests/BaseClass/DataReader');
+const DataReader = require('../../utils/DataReader');
 
 // ==================================================
 // 1. COMMON BACKGROUND - NAVIGATION

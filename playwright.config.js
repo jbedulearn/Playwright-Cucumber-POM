@@ -1,9 +1,9 @@
 const path = require('path');
 const { defineConfig } = require('@playwright/test');
-const EvidenceManager = require('./tests/BaseClass/EvidenceManager');
+const EvidenceManager = require('./utils/EvidenceManager');
 
 // Share one Run Date + Run ID across all parallel Playwright Test workers
-EvidenceManager.ensureSharedRunContext(path.resolve(__dirname, 'TestEvidence'));
+EvidenceManager.ensureSharedRunContext(path.resolve(__dirname, '.evidence-temp'));
 
 module.exports = defineConfig({
   testDir: './tests/TestScript',

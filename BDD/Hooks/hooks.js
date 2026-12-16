@@ -1,8 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 const { BeforeAll, AfterAll, Before, After, setDefaultTimeout } = require('@cucumber/cucumber');
-const BrowserUtility = require('../../tests/BaseClass/BrowserUtility');
-const EvidenceManager = require('../../tests/BaseClass/EvidenceManager');
+const BrowserUtility = require('../../utils/BrowserUtility');
+const EvidenceManager = require('../../utils/EvidenceManager');
 const UserDetailsPageAction = require('../../tests/PageAction/UserDetailsPageAction');
 
 // Increase Cucumber step timeout to 120 seconds for slow visual pacing and cross-browser runs
