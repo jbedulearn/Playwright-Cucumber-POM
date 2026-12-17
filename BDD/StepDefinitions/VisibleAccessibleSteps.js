@@ -4,7 +4,7 @@ const { expect } = require('@playwright/test');
 // Import Page Action
 const {
     VisibleAccessiblePageAction
-} = require('../../tests/PageAction/S2/VisibleAccessible_PageAction.spec.js');
+} = require('../../tests/PageAction/VisibleAccessible_PageAction.js');
 
 
 // ==========================================

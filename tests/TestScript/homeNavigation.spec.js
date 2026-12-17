@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 const HomeActions = require('../PageAction/HomePageNavActions');
 const AllCoursesActions = require('../PageAction/HomePageAllCoursesActions');
 const NavigationTargetActions = require('../PageAction/NavigationTargetActions');
-const testData = require('./homeNavigationTestData');
+const testData = require('../TestData/homeNavigationTestData');
 
 test.describe('TS_23: Verify header navigation menus work correctly', () => {
   test('TC_221 Static - All Courses option is visible in header', async ({ page }) => {

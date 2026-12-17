@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 const {
     ResourcesCommunityPageAction
-} = require('../PageAction/S4/Resources_Community_PageAction.spec');
+} = require('../PageAction/Resources_Community_PageAction');
 
 const communityTestData = require('../TestData/Resources_Community_Data.json');
 

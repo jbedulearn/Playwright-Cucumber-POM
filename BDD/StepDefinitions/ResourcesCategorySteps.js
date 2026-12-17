@@ -3,7 +3,7 @@ const { expect } = require('@playwright/test');
 
 const {
     ResourcesCategoryPageAction
-} = require('../../tests/PageAction/S3/Resources_Category_PageAction.spec.js');
+} = require('../../tests/PageAction/Resources_Category_PageAction.js');
 
 const {
     loadCategoryLinksData

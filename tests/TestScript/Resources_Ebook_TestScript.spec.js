@@ -3,7 +3,7 @@ const { test, expect } = require('@playwright/test');
 
 const {
     ResourcesEbookPageAction
-} = require('../PageAction/S1/Resources_Ebook_PageAction.spec');
+} = require('../PageAction/Resources_Ebook_PageAction');
 
 test.describe('EPIC-03: Resources - Edureka AWS eBook Module', () => {
 

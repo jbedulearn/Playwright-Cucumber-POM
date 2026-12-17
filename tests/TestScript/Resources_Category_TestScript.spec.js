@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 const {
     ResourcesCategoryPageAction
-} = require('../PageAction/S3/Resources_Category_PageAction.spec');
+} = require('../PageAction/Resources_Category_PageAction');
 
 const categoryTestData = require('../TestData/Resources_Category_Data.json');
 

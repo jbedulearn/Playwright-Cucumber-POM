@@ -1,6 +1,6 @@
 const {
     ResourcesS5PageObject
-} = require('../../PageObject/S5/Resources_S5_PageObject.spec');
+} = require('../PageObject/Resources_S5_PageObject');
 
 class ResourcesS5PageAction extends ResourcesS5PageObject {
     /**

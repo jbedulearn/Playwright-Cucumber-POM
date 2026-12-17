@@ -1,6 +1,6 @@
 const {
     VisibleAccessiblePageObject
-} = require('../../PageObject/S2/VisibleAccessible_PageObject.spec.js');
+} = require('../PageObject/VisibleAccessible_PageObject');
 
 class VisibleAccessiblePageAction extends VisibleAccessiblePageObject {
 

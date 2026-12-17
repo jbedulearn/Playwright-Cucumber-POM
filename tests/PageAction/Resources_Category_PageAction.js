@@ -1,6 +1,6 @@
 const {
     ResourcesCategoryPageObject
-} = require('../../PageObject/S3/Resources_Category_PageObject.spec');
+} = require('../PageObject/Resources_Category_PageObject');
 
 const CATEGORY_ALIASES = {
     ai: 'Artificial Intelligence'

@@ -1,7 +1,7 @@
 
 const {
     ResourcesEbookPageObject
-} = require('../../PageObject/S1/Resources_Ebook_PageObject.spec');
+} = require('../PageObject/Resources_Ebook_PageObject');
 
 class ResourcesEbookPageAction extends ResourcesEbookPageObject {
 

@@ -1,6 +1,6 @@
 const {
     ResourcesCommunityPageObject
-} = require('../../PageObject/S4/Resources_Community_PageObject.spec');
+} = require('../PageObject/Resources_Community_PageObject');
 
 class ResourcesCommunityPageAction extends ResourcesCommunityPageObject {
     /**

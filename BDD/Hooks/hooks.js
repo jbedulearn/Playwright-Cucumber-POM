@@ -12,12 +12,12 @@ const Logger = require('../../utils/logger');
 const UserDetailsPageAction = require('../../tests/PageAction/UserDetailsPageAction');
 
 // Resources (S1-S6) PageActions
-const { ResourcesEbookPageAction } = require('../../tests/PageAction/S1/Resources_Ebook_PageAction.spec');
-const { VisibleAccessiblePageAction } = require('../../tests/PageAction/S2/VisibleAccessible_PageAction.spec');
-const { ResourcesCategoryPageAction } = require('../../tests/PageAction/S3/Resources_Category_PageAction.spec');
-const { ResourcesCommunityPageAction } = require('../../tests/PageAction/S4/Resources_Community_PageAction.spec');
-const { ResourcesS5PageAction } = require('../../tests/PageAction/S5/Resources_S5_PageAction.spec');
-const { ResourcesS6PageAction } = require('../../tests/PageAction/S6/Resources_S6_PageAction.spec');
+const { ResourcesEbookPageAction } = require('../../tests/PageAction/Resources_Ebook_PageAction');
+const { VisibleAccessiblePageAction } = require('../../tests/PageAction/VisibleAccessible_PageAction');
+const { ResourcesCategoryPageAction } = require('../../tests/PageAction/Resources_Category_PageAction');
+const { ResourcesCommunityPageAction } = require('../../tests/PageAction/Resources_Community_PageAction');
+const { ResourcesS5PageAction } = require('../../tests/PageAction/Resources_S5_PageAction');
+const { ResourcesS6PageAction } = require('../../tests/PageAction/Resources_S6_PageAction');
 
 // HomePage PageActions
 const HomePageNavActions = require('../../tests/PageAction/HomePageNavActions');

@@ -3,7 +3,7 @@ const { expect } = require('@playwright/test');
 
 const {
     ResourcesCommunityPageAction
-} = require('../../tests/PageAction/S4/Resources_Community_PageAction.spec.js');
+} = require('../../tests/PageAction/Resources_Community_PageAction.js');
 
 const {
     loadCommunityCategoriesData
