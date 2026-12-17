@@ -123,10 +123,10 @@ const contactUsCommon = {
   },
 };
 
-const reportDirectory = path.resolve(__dirname, 'reports/cucumber-report');
+const reportDirectory = path.resolve(__dirname, 'reports');
 fs.mkdirSync(reportDirectory, { recursive: true });
 
-function createProfile({ paths, tags, includeKnownDefects = false, browser = 'chrome', reportName }) {
+function createProfile({ paths, tags, includeKnownDefects = false, browser = 'chrome' }) {
   const reportSuffix = process.env.BROWSER_REPORT_SUFFIX || '';
   const profile = {
     ...myProfileCommon,
@@ -135,7 +135,9 @@ function createProfile({ paths, tags, includeKnownDefects = false, browser = 'ch
     format: [
       'progress-bar',
       'summary',
-      `html:reports/cucumber-report/${reportName}${reportSuffix}.html`,
+      `html:reports/cucumber-report${reportSuffix}.html`,
+      `json:reports/cucumber-report${reportSuffix}.json`,
+      `rerun:reports/rerun${reportSuffix}.txt`,
     ],
   };
 

@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { BeforeAll, AfterAll, Before, After, BeforeStep, AfterStep, setDefaultTimeout } = require('@cucumber/cucumber');
+const { BeforeAll, AfterAll, Before, After, BeforeStep, AfterStep, Status, setDefaultTimeout } = require('@cucumber/cucumber');
 
 const BrowserUtility = require('../../utils/BrowserUtility');
 const EvidenceManager = require('../../utils/EvidenceManager');
@@ -290,16 +290,38 @@ After(async function (scenario) {
     await this.context.setOffline(false).catch(() => {});
   }
 
+  // Capture and attach a full-page screenshot directly whenever a scenario fails
+  let failureScreenshotAttached = false;
+  if (scenario.result?.status === Status.FAILED && this.page && !this.page.isClosed()) {
+    try {
+      const failureBuffer = await this.page.screenshot({ fullPage: true });
+      if (typeof this.attach === 'function') {
+        await this.attach(failureBuffer, 'image/png');
+        failureScreenshotAttached = true;
+      }
+    } catch (err) {
+      console.warn(`[Evidence] Failure screenshot capture skipped (${this.evidenceMeta?.testCaseId || 'Scenario'}): ${err.message}`);
+    }
+  }
+
   if (!this.evidenceMeta) return;
 
   let outcome = null;
+  const attachAdapter =
+    typeof this.attach === 'function'
+      ? async (data, mimeType) => {
+          if (failureScreenshotAttached && mimeType === 'image/png') return;
+          return this.attach(data, mimeType);
+        }
+      : null;
+
   try {
     outcome = await evidenceManager.finalizeScenarioEvidence({
       page: this.page,
       context: this.context,
       meta: this.evidenceMeta,
       scenarioResult: scenario.result,
-      attachFn: typeof this.attach === 'function' ? this.attach.bind(this) : null,
+      attachFn: attachAdapter,
     });
   } catch (err) {
     console.warn(`[Evidence] Error during evidence finalization (${this.evidenceMeta.testCaseId}): ${err.message}`);
@@ -331,31 +353,15 @@ After(async function (scenario) {
 
 AfterAll(async function () {
   const runId = evidenceManager.runContext.runId;
-  const runDate = evidenceManager.runContext.runDate;
-  try {
-    const records = ReportGenerator.collectRunRecords(rootDir, runId);
-    if (records.length > 0) {
-      ReportGenerator.generateAllReports({
-        projectRoot: rootDir,
-        runId,
-        runDate,
-        scenarios: records,
-        silent: Boolean(process.env.CROSS_BROWSER_PARALLEL),
-      });
-    }
-
-    if (!process.env.CROSS_BROWSER_PARALLEL && process.env.CUCUMBER_WORKER_ID === undefined) {
-      const runTempDir = path.join(rootDir, '.evidence-temp', runId);
-      if (fs.existsSync(runTempDir)) {
-        for (const f of fs.readdirSync(runTempDir)) {
-          if (f.startsWith('records_') && f.endsWith('.jsonl')) {
-            fs.rmSync(path.join(runTempDir, f), { force: true });
-          }
+  if (!process.env.CROSS_BROWSER_PARALLEL && process.env.CUCUMBER_WORKER_ID === undefined) {
+    const runTempDir = path.join(rootDir, '.evidence-temp', runId);
+    if (fs.existsSync(runTempDir)) {
+      for (const f of fs.readdirSync(runTempDir)) {
+        if (f.startsWith('records_') && f.endsWith('.jsonl')) {
+          fs.rmSync(path.join(runTempDir, f), { force: true });
         }
       }
     }
-  } catch (err) {
-    console.warn(`[ReportGenerator] Failed to build reports in AfterAll: ${err.message}`);
   }
 
   if (sharedBrowser) {
