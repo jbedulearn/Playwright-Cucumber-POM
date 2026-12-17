@@ -1,50 +1,31 @@
-const fs = require('node:fs');
-const path = require('node:path');
-const { defineConfig } = require('@playwright/test');
-const EvidenceManager = require('./utils/EvidenceManager');
-
-// Share one Run Date + Run ID across all parallel Playwright Test workers
-EvidenceManager.ensureSharedRunContext(path.resolve(__dirname, '.evidence-temp'));
-
-const authFile = path.resolve(__dirname, '.auth', 'state.json');
-const runAllSpecs = process.env.PW_SUITE === 'all';
+// Playwright configuration for standalone TestScript execution and multi-browser projects
+const { defineConfig, devices } = require('@playwright/test');
 
 module.exports = defineConfig({
   testDir: './tests/TestScript',
-  // Default runs Purva's StudyPlan cross-browser spec; set PW_SUITE=all to run every team spec in parallel
-  testMatch: runAllSpecs ? '**/*.spec.js' : process.env.PW_MATCH || 'StudyPlanCrossBrowser.spec.js',
-  timeout: 120000,
-  fullyParallel: true,
-  workers: Number(process.env.PW_WORKERS) || 3,
-  reporter: [
-    ['list'],
-    ['html', { outputFolder: 'playwright-report', open: 'never' }],
-  ],
-  outputDir: 'test-results',
-
-  use: {
-    baseURL: 'https://www.edureka.co/',
-    ...(fs.existsSync(authFile) ? { storageState: authFile } : {}),
-    headless: process.env.HEADLESS === 'true',
-    launchOptions: {
-      slowMo: runAllSpecs ? 0 : 300,
-    },
-    viewport: { width: 1366, height: 768 },
-    acceptDownloads: true,
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+  timeout: 60000,
+  expect: {
+    timeout: 10000
   },
-
-  // Cross-browser projects: Chrome/Chromium, Edge, Firefox, and WebKit
-  projects: runAllSpecs
-    ? [
-        { name: 'chromium', use: { browserName: 'chromium' } },
-        { name: 'firefox', use: { browserName: 'firefox' } },
-        { name: 'webkit', use: { browserName: 'webkit' } },
-      ]
-    : [
-        { name: 'chrome', use: { channel: 'chrome' } },
-        { name: 'edge', use: { channel: 'msedge' } },
-        { name: 'webkit', use: { browserName: 'webkit' } },
-      ],
+  reporter: [['html', { outputFolder: 'reports/playwright-report', open: 'never' }]],
+  use: {
+    baseURL: 'https://www.edureka.co',
+    headless: false,
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure'
+  },
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] }
+    },
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'] }
+    },
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'] }
+    }
+  ]
 });

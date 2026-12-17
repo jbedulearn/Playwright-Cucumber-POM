@@ -1,50 +1,28 @@
-/**
- * AllCoursesPage holds only the Playwright locators for category and program selection.
- */
+// Page Object for Edureka All Courses Page & Query Form (Page 2)
 class AllCoursesPage {
-  /**
-   * @param {import('playwright').Page} page
-   */
   constructor(page) {
     this.page = page;
 
-    this.aiCategoryCandidates = [
-      this.page.getByRole('link', { name: /artificial intelligence/i }),
-      this.page.getByRole('button', { name: /artificial intelligence/i }),
-      this.page.getByText(/^artificial intelligence$/i),
-      this.page.locator('a[href*="artificial-intelligence"]')
-    ];
+    // CSS locator for opening the search popup on All Courses page
+    this.openSearchModalBox = page.locator('[data-target="#search_overlay_new"]').first();
 
-    this.genAiProgramCandidates = [
-      this.page.getByRole('link', { name: /generative ai.*master/i }),
-      this.page.getByRole('heading', { name: /generative ai/i }),
-      this.page.getByText(/generative ai.*master program|generative ai & prompt engineering/i),
-      this.page.locator('a[href*="generative-ai-prompt-engineering-training"]')
-    ];
+    // ID locators for search box and query form inputs
+    this.searchInput = page.locator('#search-input');
+    this.phoneInput = page.locator('#examplenum');
+    this.emailInput = page.locator('#exampleInputEmail1');
 
-    this.viewCourseDetailsCandidates = [
-      this.page.getByRole('link', { name: /view course details/i }),
-      this.page.getByRole('button', { name: /view course details/i }),
-      this.page.getByText(/view course details/i)
-    ];
+    // getByPlaceholder locator for query textarea
+    this.queryTextarea = page.getByPlaceholder('Type your query here*');
 
-    this.onlineDoctorateCategoryCandidates = [
-      this.page.getByRole('link', { name: /online doctorate programs?/i }),
-      this.page.locator('a[href*="cat=22"]'),
-      this.page.getByText(/online doctorate programs?/i)
-    ];
+    // getByRole locator for submit button
+    this.submitQueryButton = page.getByRole('button', { name: 'Send to Course Counsellor' });
 
-    this.europeanGlobalMsProgramCandidates = [
-      this.page.locator('a[href*="ms-data-science-ai-european-global"]'),
-      this.page.getByRole('link', { name: /european global ms in data science and ai/i }),
-      this.page.getByRole('heading', { name: /european global ms in data science and ai/i })
-    ];
+    // CSS locators for query form and validation error
+    this.queryForm = page.locator('form.search-duq-form');
+    this.visibleErrorMessage = page.locator('form.search-duq-form .errormsg:visible');
 
-    this.agenticAiCourseCandidates = [
-      this.page.locator('a[href*="agentic-ai-training-course"]'),
-      this.page.getByRole('link', { name: /advanced certification in agentic ai engineering/i }),
-      this.page.getByRole('heading', { name: /advanced certification in agentic ai engineering/i })
-    ];
+    // XPath locator for page title/banner text
+    this.allCoursesBanner = page.locator('//h1 | //h2').first();
   }
 }
 

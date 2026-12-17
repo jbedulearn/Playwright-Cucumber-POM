@@ -1,31 +1,33 @@
-/**
- * HomePage holds only the Playwright locators for the Edureka Home Page navigation and auth checks.
- */
+// Page Object for Edureka Home Page (Page 1)
 class HomePage {
-  /**
-   * @param {import('playwright').Page} page
-   */
   constructor(page) {
     this.page = page;
 
-    this.allCoursesTabCandidates = [
-      this.page.getByRole('link', { name: /all courses/i }),
-      this.page.getByRole('button', { name: /all courses/i }),
-      this.page.locator('a:has-text("All Courses"), button:has-text("All Courses")')
-    ];
+    // Using getByRole locator
+    this.resourcesDropdownBtn = page.getByRole('button', { name: 'Resources' });
 
-    this.loginButtonCandidates = [
-      this.page.getByRole('button', { name: /log\s*in/i }),
-      this.page.getByRole('link', { name: /log\s*in/i }),
-      this.page.locator('[data-button-name="Login"], .login_click, span:text-is("Log In")')
-    ];
+    // Using getByText locator
+    this.categoriesMenu = page.getByText('Categories', { exact: true }).first();
 
-    this.loggedInIndicatorCandidates = [
-      this.page.getByRole('link', { name: /my courses|my classroom/i }),
-      this.page.getByRole('button', { name: /profile|account|my classroom/i }),
-      this.page.getByText(/^profile$/i),
-      this.page.locator('.user_image, .profile_name, a[href*="my-courses"]')
-    ];
+    // Using CSS selectors
+    this.allCoursesLink = page.locator('a[class*="loginsignoutnav_right_links_a"]', { hasText: 'All Courses' }).first();
+    this.corporateTrainingLink = page.locator('a[class*="loginsignoutnav_right_links_a"]', { hasText: 'Corporate Training' }).first();
+    this.resourcesMenuItems = page.locator('.dropdown-menu a');
+    this.searchTriggerBox = page.locator('div[class*="navbar_search_bx"]').first();
+
+    // Using XPath locator
+    this.categoryNavBarLinks = page.locator('//a[contains(@class,"navbar_navlist")]');
+
+    // Using ID locator
+    this.homeSearchInput = page.locator('#search-input');
+  }
+
+  // Returns locator for top header or category bar link by text
+  getHeaderLinkByName(linkName) {
+    return this.page
+      .locator('a[class*="loginsignoutnav_right_links_a"], a[class*="navbar_navlist"]')
+      .filter({ hasText: new RegExp(`^${linkName}$`, 'i') })
+      .first();
   }
 }
 

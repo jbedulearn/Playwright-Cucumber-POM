@@ -1,69 +1,59 @@
-const assert = require('assert');
-const BasePage = require('../BaseClass/BasePage');
+// Page Actions for Home Page interactions
 const HomePage = require('../PageObject/HomePage');
-const config = require('../../utils/config');
-const Logger = require('../../utils/logger');
+const { navigateAndVerifyHomepage } = require('../BaseClass/pageAvailability');
 
-/**
- * HomeActions implements verification and header navigation on the Edureka Home Page.
- */
-class HomeActions extends BasePage {
-  /**
-   * @param {import('playwright').Page} page
-   */
+class HomeActions {
   constructor(page) {
-    super(page);
+    this.page = page;
     this.homePage = new HomePage(page);
   }
 
-  async ensureOnHomePage() {
-    if (!this.getCurrentUrl().includes('edureka.co')) {
-      await this.navigateTo(config.baseUrl);
+  // Open Edureka homepage
+  async openHomePage() {
+    await navigateAndVerifyHomepage(this.page, 'https://www.edureka.co');
+
+    try {
+      await this.homePage.allCoursesLink.waitFor({ state: 'visible', timeout: 30000 });
+    } catch (error) {
+      const currentTitle = await this.page.title().catch(() => '');
+      throw new Error(
+        `Header "All Courses" link did not become visible on ${this.page.url()} (title: "${currentTitle}"): ${error.message}`
+      );
     }
   }
 
-  async verifyHomePage() {
-    await this.ensureOnHomePage();
-    this.assertUrlMatches(/edureka\.co/i, 'Edureka Home Page');
-    const allCoursesVisible = await this.isAllCoursesTabVisible();
-    assert.ok(allCoursesVisible, 'Expected "All Courses" tab to be visible on the Home Page.');
-    Logger.info('Home page verified successfully.');
-  }
-
-  async isUserLoggedIn() {
-    await this.ensureOnHomePage();
-    await this.page.waitForLoadState('networkidle').catch(() => {});
-
-    const headerReady = await this.isAllCoursesTabVisible();
-    if (!headerReady) {
-      return false;
+  // Check if a header menu item is visible
+  async isHeaderOptionVisible(optionName) {
+    if (optionName.toLowerCase() === 'resources') {
+      return await this.homePage.resourcesDropdownBtn.isVisible();
     }
-
-    // Wait briefly if SSR initially rendered "Log In" before client hydration replaces it
-    const loginTrigger = this.homePage.loginButtonCandidates[0].filter({ visible: true }).first();
-    await loginTrigger.waitFor({ state: 'hidden', timeout: 4000 }).catch(() => {});
-
-    const loginButtonVisible = await this.isAnyVisible(
-      this.homePage.loginButtonCandidates,
-      1500
-    );
-
-    if (!loginButtonVisible) {
-      return true;
-    }
-
-    return this.isAnyVisible(this.homePage.loggedInIndicatorCandidates, 1500);
+    const link = this.homePage.getHeaderLinkByName(optionName);
+    return await link.isVisible();
   }
 
-  async isAllCoursesTabVisible() {
-    await this.ensureOnHomePage();
-    return this.isAnyVisible(this.homePage.allCoursesTabCandidates, 6000);
-  }
-
-  async clickAllCoursesTab() {
-    await this.ensureOnHomePage();
-    await this.clickFirstVisible(this.homePage.allCoursesTabCandidates, 'All Courses Tab');
+  // Click a header navigation link by name
+  async clickHeaderLink(linkName) {
+    const link = this.homePage.getHeaderLinkByName(linkName);
+    await link.waitFor({ state: 'visible', timeout: 15000 });
+    await link.click();
     await this.page.waitForLoadState('domcontentloaded');
+  }
+
+  // Open dropdown menu by clicking or hovering on it
+  async openDropdownMenu(menuName) {
+    if (menuName.toLowerCase() === 'resources') {
+      await this.homePage.resourcesDropdownBtn.waitFor({ state: 'visible', timeout: 15000 });
+      await this.homePage.resourcesDropdownBtn.click();
+      await this.homePage.resourcesMenuItems.first().waitFor({ state: 'visible', timeout: 10000 });
+    } else if (menuName.toLowerCase() === 'categories') {
+      await this.homePage.categoriesMenu.hover();
+    }
+  }
+
+  // Get list of visible options inside Resources dropdown
+  async getDropdownOptions() {
+    const items = await this.homePage.resourcesMenuItems.allInnerTexts();
+    return items.map((text) => text.trim()).filter(Boolean);
   }
 }
 

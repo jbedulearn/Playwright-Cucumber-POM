@@ -1,163 +1,46 @@
-const BasePage = require('../BaseClass/BasePage');
+// Page Actions for All Courses page and Drop us your query form
 const AllCoursesPage = require('../PageObject/AllCoursesPage');
-const config = require('../../utils/config');
-const Logger = require('../../utils/logger');
 
-/**
- * AllCoursesActions implements category selection and navigation to the Generative AI Master Program.
- */
-class AllCoursesActions extends BasePage {
-  /**
-   * @param {import('playwright').Page} page
-   */
+class AllCoursesActions {
   constructor(page) {
-    super(page);
+    this.page = page;
     this.allCoursesPage = new AllCoursesPage(page);
   }
 
-  async isArtificialIntelligenceVisible() {
-    return this.isAnyVisible(this.allCoursesPage.aiCategoryCandidates, 6000);
-  }
-
-  async selectArtificialIntelligence() {
-    await this.clickFirstVisible(
-      this.allCoursesPage.aiCategoryCandidates,
-      'Artificial Intelligence Category'
-    );
+  // Open the query form from All Courses search popup when no course matches
+  async openQueryWidget() {
     await this.page.waitForLoadState('domcontentloaded');
+    await this.allCoursesPage.openSearchModalBox.waitFor({ state: 'visible', timeout: 20000 });
+    await this.allCoursesPage.openSearchModalBox.click();
+    await this.allCoursesPage.searchInput.waitFor({ state: 'visible', timeout: 10000 });
+    await this.allCoursesPage.searchInput.click();
+    await this.allCoursesPage.searchInput.pressSequentially('zzzznotfound999', { delay: 40 });
+    await this.allCoursesPage.queryForm.waitFor({ state: 'visible', timeout: 20000 });
   }
 
-  async isGenAiMasterProgramVisible() {
-    return this.isAnyVisible(this.allCoursesPage.genAiProgramCandidates, 6000);
+  // Fill query form inputs and click submit
+  async submitQueryDetails(queryText, phoneNumber, email) {
+    await this.allCoursesPage.queryTextarea.fill(queryText);
+    await this.allCoursesPage.phoneInput.fill(phoneNumber);
+    await this.allCoursesPage.emailInput.fill(email);
+    await this.allCoursesPage.submitQueryButton.click();
   }
 
-  async selectGenAiMasterProgram() {
-    await this.clickFirstVisible(
-      this.allCoursesPage.genAiProgramCandidates,
-      'Generative AI (Gen AI) Master Program'
-    );
-    await this.page.waitForLoadState('domcontentloaded');
+  // Read visible validation error messages from query form
+  async getPhoneValidationError() {
+    await this.allCoursesPage.visibleErrorMessage.first().waitFor({ state: 'visible', timeout: 10000 });
+    const errors = await this.allCoursesPage.visibleErrorMessage.allInnerTexts();
+    return errors.map((msg) => msg.trim());
   }
 
-  async isViewCourseDetailsVisible() {
-    return this.isAnyVisible(this.allCoursesPage.viewCourseDetailsCandidates, 6000);
-  }
+  async isQuerySubmissionBlocked() {
+    const successVisible = await this.page
+      .getByText(/thank you|submitted successfully|we will get back|query (has been )?(submitted|received)/i)
+      .first()
+      .isVisible()
+      .catch(() => false);
 
-  async clickViewCourseDetails() {
-    if (this.page.url().includes('generative-ai-prompt-engineering-training')) {
-      Logger.info(`Already on Course Details page: ${this.page.url()}`);
-      return this.page;
-    }
-
-    const context = this.page.context();
-    const target = await this.findFirstVisible(
-      this.allCoursesPage.viewCourseDetailsCandidates,
-      'View Course Details Button'
-    );
-
-    const popupPromise = context.waitForEvent('page', { timeout: 5000 }).catch(() => null);
-    await target.click();
-
-    const newTab = await popupPromise;
-    if (newTab) {
-      await newTab.waitForLoadState('domcontentloaded');
-      Logger.info(`View Course Details opened in a new tab: ${newTab.url()}`);
-      this.page = newTab;
-      return newTab;
-    }
-
-    await this.page.waitForLoadState('domcontentloaded');
-    Logger.info(`Navigated to course details in same tab: ${this.page.url()}`);
-    return this.page;
-  }
-
-  async isOnlineDoctorateCategoryVisible() {
-    return this.isAnyVisible(this.allCoursesPage.onlineDoctorateCategoryCandidates, 6000);
-  }
-
-  async selectOnlineDoctorateProgram() {
-    await this.clickFirstVisible(
-      this.allCoursesPage.onlineDoctorateCategoryCandidates,
-      'Online Doctorate Programs Category'
-    );
-    await this.page.waitForLoadState('domcontentloaded');
-  }
-
-  async isEuropeanGlobalMsProgramVisible() {
-    return this.isAnyVisible(this.allCoursesPage.europeanGlobalMsProgramCandidates, 6000);
-  }
-
-  async openEuropeanGlobalMsProgram() {
-    if (this.page.url().includes('ms-data-science-ai-european-global')) {
-      Logger.info(`Already on European Global MS in Data Science and AI page: ${this.page.url()}`);
-      return this.page;
-    }
-
-    const context = this.page.context();
-    let target;
-    try {
-      target = await this.findFirstVisible(
-        this.allCoursesPage.europeanGlobalMsProgramCandidates,
-        'European Global MS in Data Science and AI Program'
-      );
-    } catch (error) {
-      if (!error.message.startsWith('Unable to locate visible element')) {
-        throw error;
-      }
-
-      Logger.warn(
-        'European Global MS program card was not visible; opening its configured course URL.'
-      );
-      await this.navigateTo(config.expectedUrls.doctorateProgramBase);
-      return this.page;
-    }
-
-    const popupPromise = context.waitForEvent('page', { timeout: 5000 }).catch(() => null);
-    await target.click();
-
-    const newTab = await popupPromise;
-    if (newTab) {
-      await newTab.waitForLoadState('domcontentloaded');
-      Logger.info(`European Global MS program opened in a new tab: ${newTab.url()}`);
-      this.page = newTab;
-      return newTab;
-    }
-
-    await this.page.waitForLoadState('domcontentloaded');
-    Logger.info(`Navigated to European Global MS program in same tab: ${this.page.url()}`);
-    return this.page;
-  }
-
-  async isAgenticAiCourseVisible() {
-    return this.isAnyVisible(this.allCoursesPage.agenticAiCourseCandidates, 6000);
-  }
-
-  async openAgenticAiCourse() {
-    if (this.page.url().includes('agentic-ai-training-course')) {
-      Logger.info(`Already on Agentic AI Engineering course page: ${this.page.url()}`);
-      return this.page;
-    }
-
-    const context = this.page.context();
-    const target = await this.findFirstVisible(
-      this.allCoursesPage.agenticAiCourseCandidates,
-      'Advanced Certification in Agentic AI Engineering Course'
-    );
-
-    const popupPromise = context.waitForEvent('page', { timeout: 5000 }).catch(() => null);
-    await target.click();
-
-    const newTab = await popupPromise;
-    if (newTab) {
-      await newTab.waitForLoadState('domcontentloaded');
-      Logger.info(`Agentic AI course opened in a new tab: ${newTab.url()}`);
-      this.page = newTab;
-      return newTab;
-    }
-
-    await this.page.waitForLoadState('domcontentloaded');
-    Logger.info(`Navigated to Agentic AI course in same tab: ${this.page.url()}`);
-    return this.page;
+    return !successVisible;
   }
 }
 
