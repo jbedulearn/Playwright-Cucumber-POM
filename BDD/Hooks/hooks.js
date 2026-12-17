@@ -344,7 +344,7 @@ AfterAll(async function () {
       });
     }
 
-    if (!process.env.CROSS_BROWSER_PARALLEL) {
+    if (!process.env.CROSS_BROWSER_PARALLEL && process.env.CUCUMBER_WORKER_ID === undefined) {
       const runTempDir = path.join(rootDir, '.evidence-temp', runId);
       if (fs.existsSync(runTempDir)) {
         for (const f of fs.readdirSync(runTempDir)) {

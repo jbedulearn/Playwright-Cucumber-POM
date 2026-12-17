@@ -96,16 +96,18 @@ function runTddAll() {
 function runSuite(suite, sharedRun) {
   return new Promise((resolve) => {
     const suiteBrowser = mapBrowserForSuite(suite, requestedBrowser);
+    // MyProfile scenarios mutate one shared Edureka user profile on the server, so keep internal workers at 0 unless --parallel is explicitly passed
+    const suiteWorkers = !parallelArg && suite === 'myprofile' ? '0' : workersPerSuite;
     const cmdArgs = [
       cucumberBin,
       '-p',
       suite,
-      ...(workersPerSuite && Number(workersPerSuite) > 0 ? ['--parallel', workersPerSuite] : []),
+      ...(suiteWorkers && Number(suiteWorkers) > 0 ? ['--parallel', suiteWorkers] : []),
       ...(isDryRun ? ['--dry-run'] : []),
       ...passthroughFlags,
     ];
 
-    console.log(`[ParallelRunner] Starting suite "${suite}" (browser=${suiteBrowser}, parallel=${workersPerSuite}${isDryRun ? ', dry-run' : ''})`);
+    console.log(`[ParallelRunner] Starting suite "${suite}" (browser=${suiteBrowser}, parallel=${suiteWorkers}${isDryRun ? ', dry-run' : ''})`);
 
     const child = spawn(process.execPath, cmdArgs, {
       cwd: projectRoot,
