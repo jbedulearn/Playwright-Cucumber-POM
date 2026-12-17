@@ -4,7 +4,7 @@ Feature: TC4 - Curriculum mobile number validation
   I want invalid mobile numbers blocked during curriculum download
   So that invalid contact details cannot continue
 
-  @TC4
+  @negative_curriculumAlphabeticMobile
   Scenario: TC4 - Prevent curriculum download when mobile number has letters
     Given the user opens the Edureka home page
     And the user navigates to the Generative AI Master Program details page

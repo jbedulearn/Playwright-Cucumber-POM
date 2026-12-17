@@ -9,7 +9,7 @@ Feature: Scenario 4 - Search Course and Drop Your Query
   # POSITIVE TEST CASE 1 - SEARCH COURSE
   # --------------------------------------------------
 
-  @TC_SEARCH_001
+  @positive_searchValidCourse
   Scenario: Verify course search with a valid search keyword
     Given the user is on the Edureka homepage without logging in
     When the user opens the Search Course option
@@ -21,7 +21,7 @@ Feature: Scenario 4 - Search Course and Drop Your Query
   # NEGATIVE TEST CASE 2 - INVALID SEARCH KEYWORD
   # --------------------------------------------------
 
-  @TC_SEARCH_002
+  @negative_searchInvalidCourseMobileValidation
   Scenario: Verify course search with an invalid search keyword
     Given the user is on the Edureka homepage without logging in
     When the user opens the Search Course option
@@ -41,7 +41,7 @@ Feature: Scenario 4 - Search Course and Drop Your Query
   # NEGATIVE TEST CASE 3 - BLANK QUERY
   # --------------------------------------------------
 
-  @TC_QUERY_001
+  @negative_queryBlankValidation
   Scenario: Verify validation when the query field is blank
     Given the user is on the Edureka homepage without logging in
     When the user opens the Search Course option
@@ -60,7 +60,7 @@ Feature: Scenario 4 - Search Course and Drop Your Query
   # NEGATIVE TEST CASE 4 - ALPHABETIC MOBILE NUMBER
   # --------------------------------------------------
 
-  @TC_QUERY_002
+  @negative_queryAlphabeticMobile
   Scenario: Verify validation for alphabetic mobile number
     Given the user is on the Edureka homepage without logging in
     When the user opens the Search Course option
@@ -80,7 +80,7 @@ Feature: Scenario 4 - Search Course and Drop Your Query
   # POSITIVE TEST CASE 5 - VALID QUERY SUBMISSION
   # --------------------------------------------------
 
-  @TC_QUERY_003
+  @positive_submitCounsellorQuery
   Scenario: Verify successful query submission with valid details
     Given the user is on the Edureka homepage without logging in
     When the user opens the Search Course option

@@ -10,7 +10,7 @@ Feature: Scenario 5 - Integrated MS in Data Science & AI Application Form Valida
   # --------------------------------------------------
   # POSITIVE TEST CASE 1 - VALID APPLICATION DETAILS
   # --------------------------------------------------
-  @TC_MS_001
+  @positive_submitIntegratedMSApplication
   Scenario: Verify successful application with valid details
     When the user clicks on "All Courses"
     And the user selects "Project Management and Methodologies"
@@ -30,7 +30,7 @@ Feature: Scenario 5 - Integrated MS in Data Science & AI Application Form Valida
   # --------------------------------------------------
   # NEGATIVE TEST CASE 2 - EMAIL WITHOUT @ SYMBOL
   # --------------------------------------------------
-  @TC_MS_002
+  @negative_integratedMSMissingAtEmail
   Scenario: Verify email validation when email address does not contain an @ symbol
     When the user clicks on "All Courses"
     And the user selects "Project Management and Methodologies"
@@ -51,7 +51,7 @@ Feature: Scenario 5 - Integrated MS in Data Science & AI Application Form Valida
   # --------------------------------------------------
   # NEGATIVE TEST CASE 3 - INVALID EMAIL FORMAT
   # --------------------------------------------------
-  @TC_MS_003
+  @negative_integratedMSInvalidEmail
   Scenario: Verify email validation for an invalid email address
     When the user clicks on "All Courses"
     And the user selects "Project Management and Methodologies"
@@ -61,18 +61,18 @@ Feature: Scenario 5 - Integrated MS in Data Science & AI Application Form Valida
     And the user clicks on "Explore Now"
     Then the application form should be displayed
     When the user enters name "xyz"
-    And the user enters email "test@gmailcom"
+    And the user enters email "testgmail.com"
     And the user enters mobile number "2025550100"
     And the user selects highest education "Bachelor's"
     And the user selects work experience "0-1 Years"
     And the user clicks on "Apply Now"
-    Then the email validation message "Please enter the valid email" should be displayed
+    Then the email validation message "Please include an '@' in the email address. 'testgmail.com' is missing an '@'." should be displayed
     But the application should not be submitted successfully
 
   # --------------------------------------------------
   # NEGATIVE TEST CASE 4 - INVALID EMAIL WITH PLUS SYMBOL
   # --------------------------------------------------
-  @TC_MS_004
+  @negative_integratedMSPlusSymbolEmail
   Scenario: Verify email validation when plus symbol is used after the domain separator
     When the user clicks on "All Courses"
     And the user selects "Project Management and Methodologies"

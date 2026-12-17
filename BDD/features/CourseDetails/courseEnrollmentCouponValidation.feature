@@ -12,7 +12,7 @@ Feature: Scenario 3 - Data-Driven Course Enrollment and Coupon Code Validation
   # POSITIVE TEST CASE 1 - VALID ENROLLMENT DETAILS
   # --------------------------------------------------
 
-   @TC_ENROLL_001
+  @positive_enrollRecord1
   Scenario: Verify enrollment with valid email and mobile number - Record 1
     When the user clicks on "All Courses"
     And the user selects "Artificial Intelligence"
@@ -27,7 +27,7 @@ Feature: Scenario 3 - Data-Driven Course Enrollment and Coupon Code Validation
   # POSITIVE TEST CASE 2 - SECOND VALID ENROLLMENT DETAILS
   # --------------------------------------------------
 
-   @TC_ENROLL_002
+  @positive_enrollRecord2
   Scenario: Verify enrollment with a second valid mobile number - Record 2
     When the user clicks on "All Courses"
     And the user selects "Artificial Intelligence"
@@ -42,7 +42,7 @@ Feature: Scenario 3 - Data-Driven Course Enrollment and Coupon Code Validation
   # NEGATIVE TEST CASE 3 - INVALID EMAIL
   # --------------------------------------------------
 
-  @TC_ENROLL_003
+  @negative_enrollInvalidEmail
   Scenario: Verify validation message for invalid email address
     When the user clicks on "All Courses"
     And the user selects "Artificial Intelligence"
@@ -59,7 +59,7 @@ Feature: Scenario 3 - Data-Driven Course Enrollment and Coupon Code Validation
   # NEGATIVE TEST CASE 4 - MOBILE NUMBER WITH EXCESS DIGITS
   # --------------------------------------------------
 
-  @TC_ENROLL_004
+  @negative_enrollExcessMobileDigits
   Scenario: Verify validation message for mobile number containing excess digits
     When the user clicks on "All Courses"
     And the user selects "Artificial Intelligence"
@@ -76,7 +76,7 @@ Feature: Scenario 3 - Data-Driven Course Enrollment and Coupon Code Validation
   # NEGATIVE TEST CASE 5 - ALPHABETIC MOBILE NUMBER
   # --------------------------------------------------
 
-  @TC_ENROLL_005
+  @negative_enrollAlphabeticMobile
   Scenario: Verify validation message for alphabetic mobile number
     When the user clicks on "All Courses"
     And the user selects "Artificial Intelligence"
@@ -93,7 +93,7 @@ Feature: Scenario 3 - Data-Driven Course Enrollment and Coupon Code Validation
   # NEGATIVE TEST CASE 6 - INVALID OR EXPIRED COUPON
   # --------------------------------------------------
 
-   @TC_COUPON_001
+  @negative_validateCoupon
   Scenario: Verify rejection of invalid or expired coupon code
     When the user clicks on "All Courses"
     And the user selects "Artificial Intelligence"

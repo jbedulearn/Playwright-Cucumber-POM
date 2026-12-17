@@ -9,7 +9,7 @@ Feature: Edureka End-to-End Curriculum Download and Validation
   # TC1 - LOGIN AND LOGOUT USING TWO USERS
   # ==================================================
 
-  @TC1 
+  @positive_loginLogout
   Scenario: TC1 - Verify login and logout using two users
     Given the user opens the Edureka home page
     When the user logs in and logs out using Excel "tests/TestData/loginData.xlsx"
@@ -21,7 +21,7 @@ Feature: Edureka End-to-End Curriculum Download and Validation
   # No login required
   # ==================================================
 
-  @TC2 
+  @positive_verifyCourseElementsWithoutLogin
   Scenario: TC2 - Verify course elements, form fields, and URLs without login
     Given the user opens the Edureka home page
     Then the "All Courses" tab should be visible
@@ -47,7 +47,7 @@ Feature: Edureka End-to-End Curriculum Download and Validation
   # No login required
   # ==================================================
 
-  @TC3 
+  @positive_downloadCurriculum
   Scenario: TC3 - Download the Generative AI curriculum with valid details
     Given the user opens the Edureka home page
     And the user navigates to the Generative AI Master Program details page
@@ -60,4 +60,3 @@ Feature: Edureka End-to-End Curriculum Download and Validation
     And the curriculum download URL should be valid
     And the course details page URL should be valid
     And the downloaded curriculum PDF file should exist and open properly
-

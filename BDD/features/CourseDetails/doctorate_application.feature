@@ -4,7 +4,7 @@ Feature: Edureka Online Doctorate Program Application Form
   I want to submit the European Global MS in Data Science and AI application form
   So that valid applications succeed and invalid inputs show proper validation messages
 
-  @doctorate-positive 
+  @positive_submitDoctorateApplication
   Scenario: TC01 - Submit Online Doctorate application form with valid details
     Given the user is logged into Edureka using configured credentials
     When the user clicks on "All Courses"
@@ -18,21 +18,21 @@ Feature: Edureka Online Doctorate Program Application Form
     And the user submits the Doctorate application form
     Then the application success message "Thank you For Showing Interest! We Will Get Back To You Soon" should be displayed
 
-  @doctorate-json
+  @dataDriven_doctorateJson
   Scenario: Execute Doctorate application test records from JSON file
     Given the user is logged into Edureka using configured credentials
     Given the user navigates to the European Global MS in Data Science and AI application form
     When the user executes all Doctorate application records from "JSON" data source
     Then all Doctorate data-driven records should match their expected outcomes
 
-  @doctorate-excel
+  @dataDriven_doctorateExcel
   Scenario: Execute Doctorate application test records from Excel workbook
     Given the user is logged into Edureka using configured credentials
     Given the user navigates to the European Global MS in Data Science and AI application form
     When the user executes all Doctorate application records from "Excel" data source
     Then all Doctorate data-driven records should match their expected outcomes
 
-  @doctorate-outline @positive
+  @positive_doctorateDataTable
   Scenario: Data-driven positive Doctorate application using a DataTable
     Given the user navigates to the European Global MS in Data Science and AI application form
     When the user executes the following Doctorate applications using DataTable:
@@ -40,7 +40,7 @@ Feature: Edureka Online Doctorate Program Application Form
       | TC01       | Valid application | TestUser | qa.user@example.com | 2025550100 | Bachelor's    | 0-1 Years  | Success message | Positive |
     Then all Doctorate data-driven records should match their expected outcomes
 
-  @doctorate-outline @negative
+  @negative_doctorateDataTable
   Scenario: Data-driven negative Doctorate applications using a DataTable
     Given the user navigates to the European Global MS in Data Science and AI application form
     When the user executes the following Doctorate applications using DataTable:
@@ -51,7 +51,7 @@ Feature: Edureka Online Doctorate Program Application Form
       | TC05       | Missing qualification | TestUser     | qa.user@example.com | 2025550100 | Empty         | 0-1 Years  | Please select highest education  | Negative |
     Then all Doctorate data-driven records should match their expected outcomes
 
-  @doctorate-datatable
+  @dataDriven_doctorateDataTable
   Scenario: Execute Doctorate application test cases using Cucumber DataTable
     Given the user is logged into Edureka using configured credentials
     Given the user navigates to the European Global MS in Data Science and AI application form
@@ -63,7 +63,7 @@ Feature: Edureka Online Doctorate Program Application Form
       | TC05       | Missing qualification | TestUser     | qa.user@example.com | 2025550100 | Empty         | 0-1 Years  | Please select highest education  | Negative |
     Then all Doctorate data-driven records should match their expected outcomes
 
-  @doctorate-close 
+  @negative_doctorateInvalidNameClose
   Scenario: Additional Negative - Invalid name "TestUser@1234" and close application form
     Given the user is logged into Edureka using configured credentials
     Given the user navigates to the European Global MS in Data Science and AI application form
@@ -78,7 +78,7 @@ Feature: Edureka Online Doctorate Program Application Form
     Then the Doctorate application form should be closed
     But the user remains on the European Global MS in Data Science and AI course page
 
-  @doctorate-excel-ref
+  @dataDriven_doctorateExcelCellRef
   Scenario: Execute Doctorate application test cases from Excel sheets and cell references
     Given the user is logged into Edureka using configured credentials
     Given the user navigates to the European Global MS in Data Science and AI application form
@@ -89,4 +89,3 @@ Feature: Edureka Online Doctorate Program Application Form
       | DoctorateApplicationSecondaryData.xlsx | PositiveCases       | A2      |
       | DoctorateApplicationSecondaryData.xlsx | NegativeCases       | A2, A3  |
     Then all Doctorate data-driven records should match their expected outcomes
-
