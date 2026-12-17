@@ -134,7 +134,8 @@ class EvidenceManager {
   }
 
   /**
-   * Classifies scenario as Positive or Negative strictly from Cucumber tags (not execution result).
+   * Classifies scenario as Positive or Negative from Cucumber tags, falling back to scenario name/tags
+   * when explicit @positive/@negative tags are omitted in other team feature files.
    */
   static identifyCategory(scenario) {
     const tags = (scenario.pickle?.tags || []).map((t) => String(t.name || '').toLowerCase());
@@ -149,9 +150,11 @@ class EvidenceManager {
     if (hasNegative) return 'Negative';
     if (hasPositive) return 'Positive';
 
-    throw new Error(
-      `Missing category tag (@positive or @negative) on scenario "${scenario.pickle?.name}".`
-    );
+    const scenarioText = `${scenario.pickle?.name || ''} ${tags.join(' ')}`;
+    if (/\b(invalid|negative|error|offline|reject|rejection|prevent|blank|fail|404|not found|cannot load|expired)\b/i.test(scenarioText)) {
+      return 'Negative';
+    }
+    return 'Positive';
   }
 
   /**
@@ -173,7 +176,7 @@ class EvidenceManager {
    */
   static extractTestCaseId(scenario, moduleName) {
     const tags = (scenario.pickle?.tags || []).map((t) => String(t.name || '').replace(/^@/, ''));
-    const tcTags = tags.filter((t) => /^(Prof_|TC_|E2E)/i.test(t));
+    const tcTags = tags.filter((t) => /^(Prof_|TC_?|TS_|Res_|E2E)/i.test(t));
 
     if (tcTags.length > 0) {
       return tcTags[0].replace(/[^a-zA-Z0-9_-]/g, '');

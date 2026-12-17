@@ -116,9 +116,7 @@ function buildCucumberArgs(options) {
 }
 
 function ensureBrowserDirs(projectRoot, browser) {
-  for (const folder of ['reports', 'screenshots', 'videos']) {
-    fs.mkdirSync(path.join(projectRoot, folder, browser), { recursive: true });
-  }
+  fs.mkdirSync(path.join(projectRoot, 'reports', 'cucumber-report', browser), { recursive: true });
 }
 
 function runBrowser(browser, cucumberCli, cucumberArgs, projectRoot) {

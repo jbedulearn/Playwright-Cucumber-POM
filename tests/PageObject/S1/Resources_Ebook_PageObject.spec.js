@@ -1,5 +1,5 @@
 
-const { BaseClass } = require('../../BaseLibrary/BaseClass.spec');
+const { BaseClass } = require('../../BaseClass/BaseClass');
 
 class ResourcesEbookPageObject extends BaseClass {
     constructor(page) {

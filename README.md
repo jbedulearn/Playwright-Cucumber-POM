@@ -8,11 +8,10 @@ Unified team automation repository following the standard **BDD (`@cucumber/cucu
 ├── .vscode/                        # Cucumber & Playwright IDE settings
 ├── BDD/
 │   ├── features/                   # All team Gherkin feature files
-│   ├── Hooks/                      # Module-specific Cucumber lifecycle hooks
+│   ├── Hooks/                      # Single unified Cucumber lifecycle hooks (hooks.js)
 │   └── StepDefinitions/            # Step definitions mapped to PageActions
 ├── tests/
-│   ├── BaseClass/                  # Shared base page utilities
-│   ├── BaseLibrary/                # Base utilities for Resources module
+│   ├── BaseClass/                  # Single unified base class (BaseClass.js) for all modules
 │   ├── PageAction/                 # Page action classes (MyProfile, Resources, Courses, HomePage, ContactUs)
 │   ├── PageObject/                 # Page object locator classes
 │   ├── TestData/                   # Module CSV/Excel/JSON data & fixtures
@@ -22,10 +21,11 @@ Unified team automation repository following the standard **BDD (`@cucumber/cucu
 │   ├── CrossBrowserRunner.js       # Parallel Chrome/Edge/WebKit runner (MyProfile)
 │   ├── EvidenceManager.js          # Screenshots, videos & shared Run ID manager
 │   ├── ParallelSuiteRunner.js      # Runs all 5 team suites (MyProfile, Resources, Courses, HomePage, ContactUs) in parallel
-│   ├── ReportGenerator.js          # Custom & detailed HTML reports (MyProfile)
-│   ├── browserHelper.js            # Browser & session helper (Resources)
-│   ├── mediaHelper.js              # Media helper (Resources)
+│   ├── ReportGenerator.js          # Custom & detailed HTML reports in reports/
 │   └── ...                         # Additional team utilities
+├── screenshots/                    # Unified date-wise screenshots (<Date>/<Positive|Negative>/<Module>/)
+├── recordings/                     # Unified date-wise recordings (<Date>/<Positive|Negative>/<Module>/)
+├── reports/                        # Unified HTML/JSON/Markdown reports for all modules
 ├── cucumber.js                     # Unified Cucumber profiles for all modules
 ├── playwright.config.js            # Unified Playwright Test configuration
 └── package.json                    # Scripts for single-module & parallel team runs

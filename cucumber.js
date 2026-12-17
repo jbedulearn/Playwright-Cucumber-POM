@@ -41,18 +41,13 @@ const resourcesFeatureFiles = [
 
 const resourcesCommon = {
   require: [
+    'BDD/Hooks/hooks.js',
     'BDD/StepDefinitions/EbookSteps.js',
     'BDD/StepDefinitions/VisibleAccessibleSteps.js',
     'BDD/StepDefinitions/ResourcesCategorySteps.js',
     'BDD/StepDefinitions/ResourcesCommunitySteps.js',
     'BDD/StepDefinitions/Resources_S5_Steps.js',
     'BDD/StepDefinitions/Resources_S6_Steps.js',
-    'BDD/Hooks/Ebook.js',
-    'BDD/Hooks/VisibleAccessible.js',
-    'BDD/Hooks/ResourcesCategory.js',
-    'BDD/Hooks/ResourcesCommunity.js',
-    'BDD/Hooks/Resources_S5.js',
-    'BDD/Hooks/Resources_S6.js',
   ],
   formatOptions: {
     snippetInterface: 'async-await',
@@ -72,7 +67,7 @@ const coursesFeatureFiles = [
 const coursesCommon = {
   require: [
     'utils/world.js',
-    'BDD/Hooks/coursesHooks.js',
+    'BDD/Hooks/hooks.js',
     'BDD/StepDefinitions/courseEnrollmentCouponValidation.steps.js',
     'BDD/StepDefinitions/doctorateApplicationSteps.js',
     'BDD/StepDefinitions/e2eSteps.js',
@@ -99,7 +94,7 @@ const homePageFeatureFiles = Object.values(homePageFeatureMap).flat();
 const homePageCommon = {
   require: [
     'utils/homePageWorld.js',
-    'BDD/Hooks/homePageHooks.js',
+    'BDD/Hooks/hooks.js',
     'BDD/StepDefinitions/FooterNavigation.steps.js',
     'BDD/StepDefinitions/HomePageBanners.steps.js',
     'BDD/StepDefinitions/HomePageNavigation.steps.js',
@@ -107,7 +102,6 @@ const homePageCommon = {
   formatOptions: {
     snippetInterface: 'async-await',
   },
-  publishQuiet: true,
 };
 
 const contactUsFeatureFiles = [
@@ -120,14 +114,13 @@ const contactUsFeatureFiles = [
 
 const contactUsCommon = {
   require: [
-    'BDD/Hooks/contactUsHooks.js',
+    'BDD/Hooks/hooks.js',
     'BDD/StepDefinitions/contactAccessAndInfoSteps.js',
     'BDD/StepDefinitions/contactUsSteps.js',
   ],
   formatOptions: {
     snippetInterface: 'async-await',
   },
-  publishQuiet: true,
 };
 
 const reportDirectory = path.resolve(__dirname, 'reports/cucumber-report');
@@ -331,32 +324,32 @@ module.exports = {
   }),
   ebook: createResourcesProfile({
     paths: ['BDD/features/Ebook.feature'],
-    requireFiles: ['BDD/StepDefinitions/EbookSteps.js', 'BDD/Hooks/Ebook.js'],
+    requireFiles: ['BDD/Hooks/hooks.js', 'BDD/StepDefinitions/EbookSteps.js'],
     reportName: 'resources-ebook',
   }),
   visible: createResourcesProfile({
     paths: ['BDD/features/VisibleAccessible.feature'],
-    requireFiles: ['BDD/StepDefinitions/VisibleAccessibleSteps.js', 'BDD/Hooks/VisibleAccessible.js'],
+    requireFiles: ['BDD/Hooks/hooks.js', 'BDD/StepDefinitions/VisibleAccessibleSteps.js'],
     reportName: 'resources-visible',
   }),
   category: createResourcesProfile({
     paths: ['BDD/features/ResourcesCategory.feature'],
-    requireFiles: ['BDD/StepDefinitions/ResourcesCategorySteps.js', 'BDD/Hooks/ResourcesCategory.js'],
+    requireFiles: ['BDD/Hooks/hooks.js', 'BDD/StepDefinitions/ResourcesCategorySteps.js'],
     reportName: 'resources-category',
   }),
   community: createResourcesProfile({
     paths: ['BDD/features/ResourcesCommunity.feature'],
-    requireFiles: ['BDD/StepDefinitions/ResourcesCommunitySteps.js', 'BDD/Hooks/ResourcesCommunity.js'],
+    requireFiles: ['BDD/Hooks/hooks.js', 'BDD/StepDefinitions/ResourcesCommunitySteps.js'],
     reportName: 'resources-community',
   }),
   s5: createResourcesProfile({
     paths: ['BDD/features/Resources_S5.feature'],
-    requireFiles: ['BDD/StepDefinitions/Resources_S5_Steps.js', 'BDD/Hooks/Resources_S5.js'],
+    requireFiles: ['BDD/Hooks/hooks.js', 'BDD/StepDefinitions/Resources_S5_Steps.js'],
     reportName: 'resources-s5',
   }),
   s6: createResourcesProfile({
     paths: ['BDD/features/Resources_S6.feature'],
-    requireFiles: ['BDD/StepDefinitions/Resources_S6_Steps.js', 'BDD/Hooks/Resources_S6.js'],
+    requireFiles: ['BDD/Hooks/hooks.js', 'BDD/StepDefinitions/Resources_S6_Steps.js'],
     reportName: 'resources-s6',
   }),
 

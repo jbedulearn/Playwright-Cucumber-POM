@@ -1,4 +1,7 @@
 const path = require('path');
+const EvidenceManager = require('./EvidenceManager');
+
+const sharedRun = EvidenceManager.ensureSharedRunContext(path.resolve(process.cwd(), '.evidence-temp'));
 
 const browserName = process.env.BROWSER || 'chromium';
 const supportedBrowsers = ['chromium', 'firefox', 'webkit'];
@@ -27,7 +30,7 @@ const config = {
     cucumberStepTimeout: 60000
   },
   paths: {
-    downloadsDir: path.resolve(process.cwd(), 'test-results', 'downloads'),
+    downloadsDir: path.resolve(process.cwd(), '.evidence-temp', 'downloads'),
     reportsDir: path.resolve(process.cwd(), 'reports'),
     testDataFile: path.resolve(process.cwd(), 'tests', 'TestData', 'testdata.json'),
     doctorateJsonDataFile: path.resolve(
@@ -50,7 +53,7 @@ const config = {
       'tests', 'TestData',
       'couponCodeTestData.json'
     ),
-    screenshotsDir: path.resolve(process.cwd(), 'reports', 'screenshots')
+    screenshotsDir: path.resolve(process.cwd(), 'screenshots', sharedRun.runDate, 'Negative', 'CourseEnrollment')
   },
   expectedUrls: {
     courseDetailsBase: 'https://www.edureka.co/masters-program/generative-ai-prompt-engineering-training',

@@ -1,16 +1,39 @@
 const fs = require('fs');
 const path = require('path');
-const { BeforeAll, AfterAll, Before, After, AfterStep, setDefaultTimeout } = require('@cucumber/cucumber');
+const { BeforeAll, AfterAll, Before, After, BeforeStep, AfterStep, setDefaultTimeout } = require('@cucumber/cucumber');
+
 const BrowserUtility = require('../../utils/BrowserUtility');
 const EvidenceManager = require('../../utils/EvidenceManager');
 const DateTimeUtils = require('../../utils/DateTimeUtils');
 const ReportGenerator = require('../../utils/ReportGenerator');
+const Logger = require('../../utils/logger');
+
+// MyProfile PageActions (for lazy auth verification)
 const UserDetailsPageAction = require('../../tests/PageAction/UserDetailsPageAction');
 
-// Increase Cucumber step timeout to 120 seconds for slow visual pacing and cross-browser runs
+// Resources (S1-S6) PageActions
+const { ResourcesEbookPageAction } = require('../../tests/PageAction/S1/Resources_Ebook_PageAction.spec');
+const { VisibleAccessiblePageAction } = require('../../tests/PageAction/S2/VisibleAccessible_PageAction.spec');
+const { ResourcesCategoryPageAction } = require('../../tests/PageAction/S3/Resources_Category_PageAction.spec');
+const { ResourcesCommunityPageAction } = require('../../tests/PageAction/S4/Resources_Community_PageAction.spec');
+const { ResourcesS5PageAction } = require('../../tests/PageAction/S5/Resources_S5_PageAction.spec');
+const { ResourcesS6PageAction } = require('../../tests/PageAction/S6/Resources_S6_PageAction.spec');
+
+// HomePage PageActions
+const HomePageNavActions = require('../../tests/PageAction/HomePageNavActions');
+const FooterActions = require('../../tests/PageAction/FooterActions');
+const HomePageBannerActions = require('../../tests/PageAction/HomePageBannerActions');
+const HomePageAllCoursesActions = require('../../tests/PageAction/HomePageAllCoursesActions');
+const NavigationTargetActions = require('../../tests/PageAction/NavigationTargetActions');
+
+// ContactUs PageActions
+const HomePageActions = require('../../tests/PageAction/HomePageActions');
+const ContactUsPageActions = require('../../tests/PageAction/ContactUsPageActions');
+
+// Unified step timeout covering all 5 team suites and cross-browser runs
 setDefaultTimeout(120 * 1000);
 
-const rootDir = path.join(__dirname, '../..');
+const rootDir = path.resolve(__dirname, '../..');
 const authDir = path.join(rootDir, '.auth');
 const authFile = path.join(authDir, 'state.json');
 
@@ -18,23 +41,42 @@ const evidenceManager = new EvidenceManager(rootDir);
 
 let sharedBrowser = null;
 let activeBrowserName = 'chrome';
+let myProfileAuthChecked = false;
 
-BeforeAll(async function () {
-  // Pick browser from BROWSER env var or --world-parameters (chrome | chromium | edge | firefox | webkit)
-  activeBrowserName = (process.env.BROWSER || this.parameters?.browser || 'chrome').toLowerCase().trim();
-  const headless = process.env.HEADLESS === 'true';
+function detectSuite(featureFile) {
+  if (/UserDetails|LearningGoals|StudyPlan|CareerInterests|ProfessionalDetails|OtherDetails/i.test(featureFile)) {
+    return 'myprofile';
+  }
+  if (/Ebook|VisibleAccessible|ResourcesCategory|ResourcesCommunity|Resources_S5|Resources_S6/i.test(featureFile)) {
+    return 'resources';
+  }
+  if (
+    /courseEnrollmentCouponValidation|doctorate_application|edureka_e2e|edureka_tc4_curriculum_validation|integratedMSDataScienceApplication|searchCourseAndQuery/i.test(
+      featureFile
+    )
+  ) {
+    return 'courses';
+  }
+  if (/FooterNavigation|BecomeInstructor|HireFromEdureka|HomePageBanners|HomePageNavigation/i.test(featureFile)) {
+    return 'homepage';
+  }
+  if (/ts16_contactUsAccess|ts17_contactInfoDisplay|ts18_contactUsForm|ts19_mandatoryValidations|ts20_enquirySubmission/i.test(featureFile)) {
+    return 'contactus';
+  }
+  return 'general';
+}
 
-  sharedBrowser = await BrowserUtility.launchBrowser(activeBrowserName, headless);
+async function ensureMyProfileAuth(browser) {
+  if (myProfileAuthChecked) return;
+  myProfileAuthChecked = true;
 
-  // Check if saved login session (.auth/state.json) is still active
   if (fs.existsSync(authFile)) {
     let checkContext;
     try {
-      checkContext = await sharedBrowser.newContext({
+      checkContext = await browser.newContext({
         storageState: authFile,
         viewport: { width: 1366, height: 768 },
       });
-
       const checkPage = await checkContext.newPage();
       await checkPage.goto('https://learning.edureka.co/my-profile', {
         waitUntil: 'commit',
@@ -48,8 +90,7 @@ BeforeAll(async function () {
     }
   }
 
-  // Fresh login if no saved session or session expired
-  const loginContext = await sharedBrowser.newContext({
+  const loginContext = await browser.newContext({
     viewport: { width: 1366, height: 768 },
   });
   try {
@@ -65,18 +106,34 @@ BeforeAll(async function () {
   } finally {
     await loginContext.close().catch(() => {});
   }
+}
+
+BeforeAll(async function () {
+  activeBrowserName = (process.env.BROWSER || this.parameters?.browser || 'chrome').toLowerCase().trim();
+  const headless = process.env.HEADLESS === 'true';
+
+  sharedBrowser = await BrowserUtility.launchBrowser(activeBrowserName, headless);
+  Logger.info(`Browser launched: ${activeBrowserName} (headless=${headless})`);
 });
 
 Before(async function (scenario) {
-  this.evidenceManager = evidenceManager;
-  this.evidenceMeta = evidenceManager.beginScenario(scenario, activeBrowserName);
-
-  const gherkinCtx = ReportGenerator.extractGherkinScenarioContext(scenario);
-  const rawUri = scenario.gherkinDocument?.uri || '';
+  const rawUri = scenario.gherkinDocument?.uri || scenario.pickle?.uri || '';
   const featureFile = rawUri
     ? path.relative(rootDir, path.resolve(rootDir, rawUri)).replace(/\\/g, '/')
     : '';
+  const suite = detectSuite(featureFile);
 
+  this._suiteName = suite;
+  this.browser = sharedBrowser;
+  this.browserName = activeBrowserName;
+  this.evidenceManager = evidenceManager;
+  this.evidenceMeta = evidenceManager.beginScenario(scenario, activeBrowserName);
+
+  if (suite === 'myprofile') {
+    await ensureMyProfileAuth(sharedBrowser);
+  }
+
+  const gherkinCtx = ReportGenerator.extractGherkinScenarioContext(scenario);
   this._gherkinStepMetaMap = gherkinCtx.stepMetaMap;
   this.reportRecord = {
     runId: this.evidenceMeta.runId,
@@ -111,28 +168,96 @@ Before(async function (scenario) {
     }
   };
 
-  // Create an isolated browser context per scenario with dedicated temp video recording folder
   const contextOptions = {
     viewport: { width: 1366, height: 768 },
+    ignoreHTTPSErrors: true,
     recordVideo: {
       dir: this.evidenceMeta.tempVideoDir,
       size: { width: 1280, height: 720 },
     },
   };
-  if (fs.existsSync(authFile)) {
+  if (suite === 'myprofile' && fs.existsSync(authFile)) {
     contextOptions.storageState = authFile;
   }
 
   this.context = await sharedBrowser.newContext(contextOptions);
   this.page = await this.context.newPage();
 
-  // Lightweight hook helper for data-driven steps to capture row-indexed intermediate screenshots
   this.captureStepEvidence = async (captureId = 'Step01', rowIndex = null) => {
     return await evidenceManager.captureIntermediateScreenshot(this.page, this.evidenceMeta, captureId, rowIndex);
   };
+
+  // Suite-specific PageAction & World initialization
+  if (suite === 'resources') {
+    if (/Ebook\.feature/i.test(featureFile)) {
+      this.ebookAction = new ResourcesEbookPageAction(this.page);
+    } else if (/VisibleAccessible\.feature/i.test(featureFile)) {
+      this.resourcesAction = new VisibleAccessiblePageAction(this.page);
+      this.isResourcesOptionAccessible = false;
+      this.failureResult = null;
+    } else if (/ResourcesCategory\.feature/i.test(featureFile)) {
+      this.categoryAction = new ResourcesCategoryPageAction(this.page);
+      this.categoriesSummary = null;
+      this.staticDescriptions = [];
+      this.dataDrivenResults = [];
+      this.notFoundResult = null;
+    } else if (/ResourcesCommunity\.feature/i.test(featureFile)) {
+      this.communityAction = new ResourcesCommunityPageAction(this.page);
+      this.searchResult = null;
+      this.communityDataDrivenResults = [];
+    } else if (/Resources_S5\.feature/i.test(featureFile)) {
+      this.s5Action = new ResourcesS5PageAction(this.page);
+      this.tutorialsListResult = null;
+      this.tutorialNavResult = null;
+      this.s5DataDrivenResults = [];
+      this.tutorialOverview = null;
+      this.invalidTutorialResult = null;
+    } else if (/Resources_S6\.feature/i.test(featureFile)) {
+      this.s6Action = new ResourcesS6PageAction(this.page);
+      this.s6LinksReport = null;
+      this.s6NavResult = null;
+      this.s6DataDrivenResults = [];
+      this.s6InvalidResult = null;
+    }
+  } else if (suite === 'courses') {
+    this.featureName = path.basename(featureFile || 'Unknown_Feature');
+    this.scenarioName = scenario.pickle?.name || 'Scenario';
+    this.stepCounter = 0;
+    this.isTc4Scenario = (scenario.pickle?.tags || []).some((tag) => tag.name === '@TC4');
+    if (typeof this.initPages === 'function') {
+      this.initPages();
+    }
+  } else if (suite === 'homepage') {
+    this.homeActions = new HomePageNavActions(this.page);
+    this.footerActions = new FooterActions(this.page);
+    this.bannerActions = new HomePageBannerActions(this.page);
+    this.allCoursesActions = new HomePageAllCoursesActions(this.page);
+    this.targetActions = new NavigationTargetActions(this.page);
+  } else if (suite === 'contactus') {
+    this.page.setDefaultTimeout(30000);
+    this.homePage = new HomePageActions(this.page);
+    this.contactUsPage = new ContactUsPageActions(this.page);
+  }
+});
+
+BeforeStep(async function ({ pickleStep }) {
+  if (this._suiteName === 'courses') {
+    Logger.info(`Step started: ${pickleStep.text}`);
+  }
 });
 
 AfterStep(async function (step) {
+  if (this._suiteName === 'courses') {
+    this.stepCounter = (this.stepCounter || 0) + 1;
+    if (this.page && !this.page.isClosed()) {
+      await evidenceManager.captureIntermediateScreenshot(
+        this.page,
+        this.evidenceMeta,
+        `Step${String(this.stepCounter).padStart(2, '0')}`
+      );
+    }
+  }
+
   if (!this.reportRecord) return;
 
   const astId = step.pickleStep?.astNodeIds?.[0];
@@ -161,6 +286,10 @@ AfterStep(async function (step) {
 });
 
 After(async function (scenario) {
+  if (this.context) {
+    await this.context.setOffline(false).catch(() => {});
+  }
+
   if (!this.evidenceMeta) return;
 
   let outcome = null;
@@ -205,13 +334,15 @@ AfterAll(async function () {
   const runDate = evidenceManager.runContext.runDate;
   try {
     const records = ReportGenerator.collectRunRecords(rootDir, runId);
-    ReportGenerator.generateAllReports({
-      projectRoot: rootDir,
-      runId,
-      runDate,
-      scenarios: records,
-      silent: Boolean(process.env.CROSS_BROWSER_PARALLEL),
-    });
+    if (records.length > 0) {
+      ReportGenerator.generateAllReports({
+        projectRoot: rootDir,
+        runId,
+        runDate,
+        scenarios: records,
+        silent: Boolean(process.env.CROSS_BROWSER_PARALLEL),
+      });
+    }
 
     if (!process.env.CROSS_BROWSER_PARALLEL) {
       const runTempDir = path.join(rootDir, '.evidence-temp', runId);
@@ -228,7 +359,6 @@ AfterAll(async function () {
   }
 
   if (sharedBrowser) {
-    // Cap browser shutdown wait so AfterAll cannot hit Cucumber's step timeout
     await Promise.race([
       sharedBrowser.close().catch(() => {}),
       new Promise((resolve) => setTimeout(resolve, 5000)),

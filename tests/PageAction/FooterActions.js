@@ -1,5 +1,5 @@
 const FooterPage = require('../PageObject/FooterPage');
-const { navigateAndVerifyHomepage } = require('../BaseClass/pageAvailability');
+const { navigateAndVerifyHomepage } = require('../BaseClass/BaseClass');
 
 class FooterActions {
   constructor(page) {

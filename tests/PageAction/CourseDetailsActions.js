@@ -1,5 +1,5 @@
 const assert = require('assert');
-const BasePage = require('../BaseClass/BasePage');
+const BasePage = require('../BaseClass/BaseClass');
 const CourseDetailsPage = require('../PageObject/CourseDetailsPage');
 const config = require('../../utils/config');
 const Logger = require('../../utils/logger');

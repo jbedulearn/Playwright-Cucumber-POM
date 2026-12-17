@@ -1,5 +1,5 @@
 const HomePageBannerPage = require('../PageObject/HomePageBannerPage');
-const { navigateAndVerifyHomepage } = require('../BaseClass/pageAvailability');
+const { navigateAndVerifyHomepage } = require('../BaseClass/BaseClass');
 
 class HomePageBannerActions {
   constructor(page) {

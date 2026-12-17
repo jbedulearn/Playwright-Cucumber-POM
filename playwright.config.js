@@ -18,9 +18,9 @@ module.exports = defineConfig({
   workers: Number(process.env.PW_WORKERS) || 3,
   reporter: [
     ['list'],
-    ['html', { outputFolder: 'playwright-report', open: 'never' }],
+    ['html', { outputFolder: 'reports/playwright-report', open: 'never' }],
   ],
-  outputDir: 'test-results',
+  outputDir: '.evidence-temp/pw-test-results',
 
   use: {
     baseURL: 'https://www.edureka.co/',

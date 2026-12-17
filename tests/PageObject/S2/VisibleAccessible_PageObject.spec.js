@@ -1,4 +1,4 @@
-const { BaseClass } = require('../../BaseLibrary/BaseClass.spec');
+const { BaseClass } = require('../../BaseClass/BaseClass');
 
 class VisibleAccessiblePageObject extends BaseClass {
 

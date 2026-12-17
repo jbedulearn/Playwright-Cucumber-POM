@@ -23,12 +23,10 @@ function getArguments() {
 }
 
 function prepareBrowserFolders(browser) {
-  const browserDir = path.join(PROJECT_ROOT, 'reports', browser);
+  const browserDir = path.join(PROJECT_ROOT, 'reports', 'cucumber-report', browser);
 
   const folders = {
     root: browserDir,
-    screenshots: path.join(browserDir, 'screenshots'),
-    videos: path.join(browserDir, 'videos'),
     html: path.join(browserDir, 'html-report'),
     json: path.join(browserDir, 'cucumber-report.json')
   };

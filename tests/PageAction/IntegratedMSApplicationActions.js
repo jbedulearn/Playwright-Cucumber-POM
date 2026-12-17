@@ -1,5 +1,5 @@
 const assert = require('assert');
-const BasePage = require('../BaseClass/BasePage');
+const BasePage = require('../BaseClass/BaseClass');
 const IntegratedMSApplicationPage = require('../PageObject/IntegratedMSApplicationPage');
 const config = require('../../utils/config');
 const Logger = require('../../utils/logger');

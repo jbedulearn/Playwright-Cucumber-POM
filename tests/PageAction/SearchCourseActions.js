@@ -1,6 +1,6 @@
 const assert = require('assert');
 const { expect } = require('@playwright/test');
-const BasePage = require('../BaseClass/BasePage');
+const BasePage = require('../BaseClass/BaseClass');
 const SearchCoursePage = require('../PageObject/SearchCoursePage');
 const HomePage = require('../PageObject/HomePage');
 const config = require('../../utils/config');

@@ -1,7 +1,7 @@
 const path = require('path');
 const assert = require('assert');
 const { expect } = require('@playwright/test');
-const BasePage = require('../BaseClass/BasePage');
+const BasePage = require('../BaseClass/BaseClass');
 const CourseEnrollmentPage = require('../PageObject/CourseEnrollmentPage');
 const BrowserManager = require('../../utils/browser');
 const config = require('../../utils/config');

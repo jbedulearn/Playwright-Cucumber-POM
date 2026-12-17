@@ -1,4 +1,4 @@
-const BasePage = require('../BaseClass/ContactUsBasePage');
+const BasePage = require('../BaseClass/BaseClass');
 const HomePageObject = require('../PageObject/HomePageObject');
 
 /**

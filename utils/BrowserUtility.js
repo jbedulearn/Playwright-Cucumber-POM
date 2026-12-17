@@ -39,33 +39,34 @@ class BrowserUtility {
    */
   static async launchBrowser(browserName = 'chrome', headless = false) {
     const name = String(browserName).toLowerCase().trim();
+    const slowMo = Number(process.env.SLOW_MO ?? (headless ? 0 : 300));
 
     if (name === 'edge' || name === 'msedge') {
       return await chromium.launch({
         channel: 'msedge',
         headless,
-        slowMo: 300,
+        slowMo,
       });
     }
 
     if (name === 'firefox') {
       return await firefox.launch({
         headless,
-        slowMo: 300,
+        slowMo,
       });
     }
 
     if (name === 'webkit' || name === 'safari') {
       return await webkit.launch({
         headless,
-        slowMo: 300,
+        slowMo,
       });
     }
 
     if (name === 'chromium') {
       return await chromium.launch({
         headless,
-        slowMo: 300,
+        slowMo,
       });
     }
 
@@ -73,7 +74,7 @@ class BrowserUtility {
     return await chromium.launch({
       channel: 'chrome',
       headless,
-      slowMo: 300,
+      slowMo,
     });
   }
 }
