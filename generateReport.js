@@ -1139,6 +1139,11 @@ function generateReports() {
   console.log(` Extent HTML   : reports/${customExtentFile}`);
   console.log(` Module HTML   : reports/modules/ (${scenariosByModule.size} modules)`);
   console.log(` Scenario HTML : reports/scenarios/ (${parsed.scenarios.length} scenarios)`);
+  for (const scenario of parsed.scenarios) {
+    const folder = extractFeatureFolder(scenario.featureUri);
+    const name = safeFileName(scenario.testCaseIds.join('_') || scenario.name, `scenario-${scenario.id}`);
+    console.log(` Folder Report : reports/${folder}/${name}.html`);
+  }
   console.log('============================================================\n');
 
   return { customExtentPath, failedReportPath, parsed, modulesDir, scenariosDir };

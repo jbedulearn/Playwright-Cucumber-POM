@@ -6,6 +6,7 @@ const BrowserUtility = require('../../utils/BrowserUtility');
 const EvidenceManager = require('../../utils/EvidenceManager');
 const DateTimeUtils = require('../../utils/DateTimeUtils');
 const ReportGenerator = require('../../utils/ReportGenerator');
+const ExtentReport = require('../../utils/ExtentReport');
 const Logger = require('../../utils/logger');
 
 // MyProfile PageActions (for lazy auth verification)
@@ -38,6 +39,7 @@ const authDir = path.join(rootDir, '.auth');
 const authFile = path.join(authDir, 'state.json');
 
 const evidenceManager = new EvidenceManager(rootDir);
+const extentReport = new ExtentReport(rootDir);
 
 let sharedBrowser = null;
 let activeBrowserName = 'chrome';
@@ -348,6 +350,12 @@ After(async function (scenario) {
     fs.mkdirSync(runTempDir, { recursive: true });
     const recordsFile = path.join(runTempDir, `records_${process.pid}.jsonl`);
     fs.appendFileSync(recordsFile, `${JSON.stringify(this.reportRecord)}\n`, 'utf8');
+
+    try {
+      extentReport.recordAndUpdate(this.reportRecord);
+    } catch (err) {
+      console.warn(`[ExtentReport] Failed to update live reports: ${err.message}`);
+    }
   }
 });
 
