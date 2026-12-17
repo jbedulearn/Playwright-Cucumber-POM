@@ -1,9 +1,9 @@
 const { test, expect } = require('@playwright/test');
-const LoginActions = require('../PageAction/LoginActions');
-const HomeActions = require('../PageAction/HomeActions');
-const AllCoursesActions = require('../PageAction/AllCoursesActions');
-const CourseDetailsActions = require('../PageAction/CourseDetailsActions');
-const CurriculumActions = require('../PageAction/CurriculumActions');
+const LoginActions = require('../PageAction/CourseDetails/LoginActions');
+const HomeActions = require('../PageAction/CourseDetails/HomeActions');
+const AllCoursesActions = require('../PageAction/HomePage/AllCoursesActions');
+const CourseDetailsActions = require('../PageAction/CourseDetails/CourseDetailsActions');
+const CurriculumActions = require('../PageAction/CourseDetails/CurriculumActions');
 const TestDataReader = require('../../utils/testDataReader');
 
 test.describe('TC05 - Static UI Elements & URL Verification (TDD)', () => {

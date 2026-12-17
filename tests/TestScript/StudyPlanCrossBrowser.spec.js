@@ -3,8 +3,8 @@ const path = require('path');
 const { test, expect } = require('@playwright/test');
 const DateTimeUtils = require('../../utils/DateTimeUtils');
 const EvidenceManager = require('../../utils/EvidenceManager');
-const StudyPlanPageAction = require('../PageAction/StudyPlanPageAction');
-const UserDetailsPageAction = require('../PageAction/UserDetailsPageAction');
+const StudyPlanPageAction = require('../PageAction/MyProfile/StudyPlanPageAction');
+const UserDetailsPageAction = require('../PageAction/MyProfile/UserDetailsPageAction');
 
 const projectRoot = path.resolve(__dirname, '../..');
 const evidenceManager = new EvidenceManager(projectRoot);

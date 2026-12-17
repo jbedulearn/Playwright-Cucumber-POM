@@ -32,15 +32,15 @@ class CustomWorld extends World {
   }
 
   initPages() {
-    const LoginActions = require('../tests/PageAction/LoginActions');
-    const HomeActions = require('../tests/PageAction/HomeActions');
-    const AllCoursesActions = require('../tests/PageAction/AllCoursesActions');
-    const CourseDetailsActions = require('../tests/PageAction/CourseDetailsActions');
-    const CurriculumActions = require('../tests/PageAction/CurriculumActions');
-    const DoctorateApplicationActions = require('../tests/PageAction/DoctorateApplicationActions');
-    const CourseEnrollmentActions = require('../tests/PageAction/CourseEnrollmentActions');
-    const SearchCourseActions = require('../tests/PageAction/SearchCourseActions');
-    const IntegratedMSApplicationActions = require('../tests/PageAction/IntegratedMSApplicationActions');
+    const LoginActions = require('../tests/PageAction/CourseDetails/LoginActions');
+    const HomeActions = require('../tests/PageAction/CourseDetails/HomeActions');
+    const AllCoursesActions = require('../tests/PageAction/HomePage/AllCoursesActions');
+    const CourseDetailsActions = require('../tests/PageAction/CourseDetails/CourseDetailsActions');
+    const CurriculumActions = require('../tests/PageAction/CourseDetails/CurriculumActions');
+    const DoctorateApplicationActions = require('../tests/PageAction/CourseDetails/DoctorateApplicationActions');
+    const CourseEnrollmentActions = require('../tests/PageAction/CourseDetails/CourseEnrollmentActions');
+    const SearchCourseActions = require('../tests/PageAction/CourseDetails/SearchCourseActions');
+    const IntegratedMSApplicationActions = require('../tests/PageAction/CourseDetails/IntegratedMSApplicationActions');
 
     this.loginActions = new LoginActions(this.page);
     this.homeActions = new HomeActions(this.page);

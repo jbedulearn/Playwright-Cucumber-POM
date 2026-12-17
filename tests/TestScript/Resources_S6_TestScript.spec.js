@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 const {
     ResourcesS6PageAction
-} = require('../PageAction/Resources_S6_PageAction');
+} = require('../PageAction/Resources/Resources_S6_PageAction');
 
 const s6TestData = require('../TestData/Resources_S6_Data.json');
 const { loadS6ResourcesData } = require('../TestData/S6DataLoader');

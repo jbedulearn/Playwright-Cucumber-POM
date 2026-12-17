@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
-const LoginActions = require('../PageAction/LoginActions');
-const HomeActions = require('../PageAction/HomeActions');
+const LoginActions = require('../PageAction/CourseDetails/LoginActions');
+const HomeActions = require('../PageAction/CourseDetails/HomeActions');
 const TestDataReader = require('../../utils/testDataReader');
 
 const loginRecords = TestDataReader.loadLoginExcelData('tests/TestData/loginData.xlsx');

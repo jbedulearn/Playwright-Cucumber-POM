@@ -1,8 +1,8 @@
 const { test, expect } = require('@playwright/test');
-const LoginActions = require('../PageAction/LoginActions');
-const HomeActions = require('../PageAction/HomeActions');
-const AllCoursesActions = require('../PageAction/AllCoursesActions');
-const CourseEnrollmentActions = require('../PageAction/CourseEnrollmentActions');
+const LoginActions = require('../PageAction/CourseDetails/LoginActions');
+const HomeActions = require('../PageAction/CourseDetails/HomeActions');
+const AllCoursesActions = require('../PageAction/HomePage/AllCoursesActions');
+const CourseEnrollmentActions = require('../PageAction/CourseDetails/CourseEnrollmentActions');
 const TestDataReader = require('../../utils/testDataReader');
 const config = require('../../utils/config');
 

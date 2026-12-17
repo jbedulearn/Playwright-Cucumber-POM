@@ -8,12 +8,12 @@ EvidenceManager.ensureSharedRunContext(path.resolve(__dirname, '.evidence-temp')
 
 const myProfileCommon = {
   require: [
-    'BDD/StepDefinitions/UserDetails.steps.js',
-    'BDD/StepDefinitions/LearningGoals.steps.js',
-    'BDD/StepDefinitions/StudyPlan.steps.js',
-    'BDD/StepDefinitions/CareerInterests.steps.js',
-    'BDD/StepDefinitions/ProfessionalDetails.steps.js',
-    'BDD/StepDefinitions/OtherDetails.steps.js',
+    'BDD/StepDefinitions/MyProfile/UserDetails.steps.js',
+    'BDD/StepDefinitions/MyProfile/LearningGoals.steps.js',
+    'BDD/StepDefinitions/MyProfile/StudyPlan.steps.js',
+    'BDD/StepDefinitions/MyProfile/CareerInterests.steps.js',
+    'BDD/StepDefinitions/MyProfile/ProfessionalDetails.steps.js',
+    'BDD/StepDefinitions/MyProfile/OtherDetails.steps.js',
     'BDD/Hooks/hooks.js',
   ],
   formatOptions: {
@@ -22,32 +22,32 @@ const myProfileCommon = {
 };
 
 const myProfileFeatureFiles = [
-  'BDD/features/UserDetails.feature',
-  'BDD/features/LearningGoals.feature',
+  'BDD/features/MyProfile/UserDetails.feature',
+  'BDD/features/MyProfile/LearningGoals.feature',
   'BDD/features/StudyPlan.feature',
-  'BDD/features/CareerInterests.feature',
-  'BDD/features/ProfessionalDetails.feature',
-  'BDD/features/OtherDetails.feature',
+  'BDD/features/MyProfile/CareerInterests.feature',
+  'BDD/features/MyProfile/ProfessionalDetails.feature',
+  'BDD/features/MyProfile/OtherDetails.feature',
 ];
 
 const resourcesFeatureFiles = [
-  'BDD/features/Ebook.feature',
-  'BDD/features/VisibleAccessible.feature',
-  'BDD/features/ResourcesCategory.feature',
-  'BDD/features/ResourcesCommunity.feature',
-  'BDD/features/Resources_S5.feature',
-  'BDD/features/Resources_S6.feature',
+  'BDD/features/Resources/Ebook.feature',
+  'BDD/features/Resources/VisibleAccessible.feature',
+  'BDD/features/Resources/ResourcesCategory.feature',
+  'BDD/features/Resources/ResourcesCommunity.feature',
+  'BDD/features/Resources/Resources_S5.feature',
+  'BDD/features/Resources/Resources_S6.feature',
 ];
 
 const resourcesCommon = {
   require: [
     'BDD/Hooks/hooks.js',
-    'BDD/StepDefinitions/EbookSteps.js',
-    'BDD/StepDefinitions/VisibleAccessibleSteps.js',
-    'BDD/StepDefinitions/ResourcesCategorySteps.js',
-    'BDD/StepDefinitions/ResourcesCommunitySteps.js',
-    'BDD/StepDefinitions/Resources_S5_Steps.js',
-    'BDD/StepDefinitions/Resources_S6_Steps.js',
+    'BDD/StepDefinitions/Resources/EbookSteps.js',
+    'BDD/StepDefinitions/Resources/VisibleAccessibleSteps.js',
+    'BDD/StepDefinitions/Resources/ResourcesCategorySteps.js',
+    'BDD/StepDefinitions/Resources/ResourcesCommunitySteps.js',
+    'BDD/StepDefinitions/Resources/Resources_S5_Steps.js',
+    'BDD/StepDefinitions/Resources/Resources_S6_Steps.js',
   ],
   formatOptions: {
     snippetInterface: 'async-await',
@@ -56,23 +56,23 @@ const resourcesCommon = {
 };
 
 const coursesFeatureFiles = [
-  'BDD/features/courseEnrollmentCouponValidation.feature',
-  'BDD/features/doctorate_application.feature',
-  'BDD/features/edureka_e2e.feature',
-  'BDD/features/edureka_tc4_curriculum_validation.feature',
-  'BDD/features/integratedMSDataScienceApplication.feature',
-  'BDD/features/searchCourseAndQuery.feature',
+  'BDD/features/CourseDetails/courseEnrollmentCouponValidation.feature',
+  'BDD/features/CourseDetails/doctorate_application.feature',
+  'BDD/features/CourseDetails/edureka_e2e.feature',
+  'BDD/features/CourseDetails/edureka_tc4_curriculum_validation.feature',
+  'BDD/features/CourseDetails/integratedMSDataScienceApplication.feature',
+  'BDD/features/CourseDetails/searchCourseAndQuery.feature',
 ];
 
 const coursesCommon = {
   require: [
     'utils/world.js',
     'BDD/Hooks/hooks.js',
-    'BDD/StepDefinitions/courseEnrollmentCouponValidation.steps.js',
-    'BDD/StepDefinitions/doctorateApplicationSteps.js',
-    'BDD/StepDefinitions/e2eSteps.js',
-    'BDD/StepDefinitions/integratedMSApplicationSteps.js',
-    'BDD/StepDefinitions/searchCourseAndQuerySteps.js',
+    'BDD/StepDefinitions/CourseDetails/courseEnrollmentCouponValidation.steps.js',
+    'BDD/StepDefinitions/CourseDetails/doctorateApplicationSteps.js',
+    'BDD/StepDefinitions/CourseDetails/e2eSteps.js',
+    'BDD/StepDefinitions/CourseDetails/integratedMSApplicationSteps.js',
+    'BDD/StepDefinitions/CourseDetails/searchCourseAndQuerySteps.js',
   ],
   formatOptions: {
     snippetInterface: 'async-await',
@@ -83,11 +83,11 @@ const coursesCommon = {
 };
 
 const homePageFeatureMap = {
-  footerNavigation: ['BDD/features/FooterNavigation.feature'],
-  becomeInstructor: ['BDD/features/BecomeInstructor.feature'],
-  hireFromEdureka: ['BDD/features/HireFromEdureka.feature'],
-  homepageBanners: ['BDD/features/HomePageBanners.feature'],
-  homepageNavigation: ['BDD/features/HomePageNavigation.feature'],
+  footerNavigation: ['BDD/features/HomePage/FooterNavigation.feature'],
+  becomeInstructor: ['BDD/features/HomePage/BecomeInstructor.feature'],
+  hireFromEdureka: ['BDD/features/HomePage/HireFromEdureka.feature'],
+  homepageBanners: ['BDD/features/HomePage/HomePageBanners.feature'],
+  homepageNavigation: ['BDD/features/HomePage/HomePageNavigation.feature'],
 };
 const homePageFeatureFiles = Object.values(homePageFeatureMap).flat();
 
@@ -95,9 +95,9 @@ const homePageCommon = {
   require: [
     'utils/homePageWorld.js',
     'BDD/Hooks/hooks.js',
-    'BDD/StepDefinitions/FooterNavigation.steps.js',
-    'BDD/StepDefinitions/HomePageBanners.steps.js',
-    'BDD/StepDefinitions/HomePageNavigation.steps.js',
+    'BDD/StepDefinitions/HomePage/FooterNavigation.steps.js',
+    'BDD/StepDefinitions/HomePage/HomePageBanners.steps.js',
+    'BDD/StepDefinitions/HomePage/HomePageNavigation.steps.js',
   ],
   formatOptions: {
     snippetInterface: 'async-await',
@@ -105,18 +105,18 @@ const homePageCommon = {
 };
 
 const contactUsFeatureFiles = [
-  'BDD/features/ts16_contactUsAccess.feature',
-  'BDD/features/ts17_contactInfoDisplay.feature',
-  'BDD/features/ts18_contactUsForm.feature',
-  'BDD/features/ts19_mandatoryValidations.feature',
-  'BDD/features/ts20_enquirySubmission.feature',
+  'BDD/features/ContactUs/ts16_contactUsAccess.feature',
+  'BDD/features/ContactUs/ts17_contactInfoDisplay.feature',
+  'BDD/features/ContactUs/ts18_contactUsForm.feature',
+  'BDD/features/ContactUs/ts19_mandatoryValidations.feature',
+  'BDD/features/ContactUs/ts20_enquirySubmission.feature',
 ];
 
 const contactUsCommon = {
   require: [
     'BDD/Hooks/hooks.js',
-    'BDD/StepDefinitions/contactAccessAndInfoSteps.js',
-    'BDD/StepDefinitions/contactUsSteps.js',
+    'BDD/StepDefinitions/ContactUs/contactAccessAndInfoSteps.js',
+    'BDD/StepDefinitions/ContactUs/contactUsSteps.js',
   ],
   formatOptions: {
     snippetInterface: 'async-await',
@@ -219,11 +219,11 @@ module.exports = {
 
   // MyProfile individual feature file profiles
   userdetails: createProfile({
-    paths: ['BDD/features/UserDetails.feature'],
+    paths: ['BDD/features/MyProfile/UserDetails.feature'],
     reportName: 'userdetails',
   }),
   learninggoals: createProfile({
-    paths: ['BDD/features/LearningGoals.feature'],
+    paths: ['BDD/features/MyProfile/LearningGoals.feature'],
     reportName: 'learninggoals',
   }),
   studyplan: createProfile({
@@ -231,22 +231,22 @@ module.exports = {
     reportName: 'studyplan',
   }),
   careerinterests: createProfile({
-    paths: ['BDD/features/CareerInterests.feature'],
+    paths: ['BDD/features/MyProfile/CareerInterests.feature'],
     reportName: 'careerinterests',
   }),
   professionaldetails: createProfile({
-    paths: ['BDD/features/ProfessionalDetails.feature'],
+    paths: ['BDD/features/MyProfile/ProfessionalDetails.feature'],
     reportName: 'professionaldetails',
   }),
   otherdetails: createProfile({
-    paths: ['BDD/features/OtherDetails.feature'],
+    paths: ['BDD/features/MyProfile/OtherDetails.feature'],
     reportName: 'otherdetails',
   }),
   careerservices: createProfile({
     paths: [
-      'BDD/features/ProfessionalDetails.feature',
-      'BDD/features/CareerInterests.feature',
-      'BDD/features/OtherDetails.feature',
+      'BDD/features/MyProfile/ProfessionalDetails.feature',
+      'BDD/features/MyProfile/CareerInterests.feature',
+      'BDD/features/MyProfile/OtherDetails.feature',
     ],
     reportName: 'careerservices',
   }),
@@ -325,33 +325,33 @@ module.exports = {
     reportName: 'resources',
   }),
   ebook: createResourcesProfile({
-    paths: ['BDD/features/Ebook.feature'],
-    requireFiles: ['BDD/Hooks/hooks.js', 'BDD/StepDefinitions/EbookSteps.js'],
+    paths: ['BDD/features/Resources/Ebook.feature'],
+    requireFiles: ['BDD/Hooks/hooks.js', 'BDD/StepDefinitions/Resources/EbookSteps.js'],
     reportName: 'resources-ebook',
   }),
   visible: createResourcesProfile({
-    paths: ['BDD/features/VisibleAccessible.feature'],
-    requireFiles: ['BDD/Hooks/hooks.js', 'BDD/StepDefinitions/VisibleAccessibleSteps.js'],
+    paths: ['BDD/features/Resources/VisibleAccessible.feature'],
+    requireFiles: ['BDD/Hooks/hooks.js', 'BDD/StepDefinitions/Resources/VisibleAccessibleSteps.js'],
     reportName: 'resources-visible',
   }),
   category: createResourcesProfile({
-    paths: ['BDD/features/ResourcesCategory.feature'],
-    requireFiles: ['BDD/Hooks/hooks.js', 'BDD/StepDefinitions/ResourcesCategorySteps.js'],
+    paths: ['BDD/features/Resources/ResourcesCategory.feature'],
+    requireFiles: ['BDD/Hooks/hooks.js', 'BDD/StepDefinitions/Resources/ResourcesCategorySteps.js'],
     reportName: 'resources-category',
   }),
   community: createResourcesProfile({
-    paths: ['BDD/features/ResourcesCommunity.feature'],
-    requireFiles: ['BDD/Hooks/hooks.js', 'BDD/StepDefinitions/ResourcesCommunitySteps.js'],
+    paths: ['BDD/features/Resources/ResourcesCommunity.feature'],
+    requireFiles: ['BDD/Hooks/hooks.js', 'BDD/StepDefinitions/Resources/ResourcesCommunitySteps.js'],
     reportName: 'resources-community',
   }),
   s5: createResourcesProfile({
-    paths: ['BDD/features/Resources_S5.feature'],
-    requireFiles: ['BDD/Hooks/hooks.js', 'BDD/StepDefinitions/Resources_S5_Steps.js'],
+    paths: ['BDD/features/Resources/Resources_S5.feature'],
+    requireFiles: ['BDD/Hooks/hooks.js', 'BDD/StepDefinitions/Resources/Resources_S5_Steps.js'],
     reportName: 'resources-s5',
   }),
   s6: createResourcesProfile({
-    paths: ['BDD/features/Resources_S6.feature'],
-    requireFiles: ['BDD/Hooks/hooks.js', 'BDD/StepDefinitions/Resources_S6_Steps.js'],
+    paths: ['BDD/features/Resources/Resources_S6.feature'],
+    requireFiles: ['BDD/Hooks/hooks.js', 'BDD/StepDefinitions/Resources/Resources_S6_Steps.js'],
     reportName: 'resources-s6',
   }),
 
@@ -368,7 +368,7 @@ module.exports = {
   },
   e2e: {
     ...coursesCommon,
-    paths: ['BDD/features/edureka_e2e.feature'],
+    paths: ['BDD/features/CourseDetails/edureka_e2e.feature'],
     format: [
       'progress-bar',
       'summary',
@@ -408,23 +408,23 @@ module.exports = {
     reportName: 'contactus',
   }),
   ts16: createContactUsProfile({
-    paths: ['BDD/features/ts16_contactUsAccess.feature'],
+    paths: ['BDD/features/ContactUs/ts16_contactUsAccess.feature'],
     reportName: 'contactus-ts16',
   }),
   ts17: createContactUsProfile({
-    paths: ['BDD/features/ts17_contactInfoDisplay.feature'],
+    paths: ['BDD/features/ContactUs/ts17_contactInfoDisplay.feature'],
     reportName: 'contactus-ts17',
   }),
   ts18: createContactUsProfile({
-    paths: ['BDD/features/ts18_contactUsForm.feature'],
+    paths: ['BDD/features/ContactUs/ts18_contactUsForm.feature'],
     reportName: 'contactus-ts18',
   }),
   ts19: createContactUsProfile({
-    paths: ['BDD/features/ts19_mandatoryValidations.feature'],
+    paths: ['BDD/features/ContactUs/ts19_mandatoryValidations.feature'],
     reportName: 'contactus-ts19',
   }),
   ts20: createContactUsProfile({
-    paths: ['BDD/features/ts20_enquirySubmission.feature'],
+    paths: ['BDD/features/ContactUs/ts20_enquirySubmission.feature'],
     reportName: 'contactus-ts20',
   }),
 };

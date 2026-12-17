@@ -1,9 +1,9 @@
 const { test, expect } = require('@playwright/test');
-const LoginActions = require('../PageAction/LoginActions');
-const HomeActions = require('../PageAction/HomeActions');
-const AllCoursesActions = require('../PageAction/AllCoursesActions');
-const CourseDetailsActions = require('../PageAction/CourseDetailsActions');
-const CurriculumActions = require('../PageAction/CurriculumActions');
+const LoginActions = require('../PageAction/CourseDetails/LoginActions');
+const HomeActions = require('../PageAction/CourseDetails/HomeActions');
+const AllCoursesActions = require('../PageAction/HomePage/AllCoursesActions');
+const CourseDetailsActions = require('../PageAction/CourseDetails/CourseDetailsActions');
+const CurriculumActions = require('../PageAction/CourseDetails/CurriculumActions');
 
 test.describe('TC03 - Curriculum Download Negative Validation (TDD)', () => {
   test('Verify phone number validation with alphabetic characters', async ({ page }) => {

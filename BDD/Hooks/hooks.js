@@ -9,26 +9,26 @@ const ReportGenerator = require('../../utils/ReportGenerator');
 const Logger = require('../../utils/logger');
 
 // MyProfile PageActions (for lazy auth verification)
-const UserDetailsPageAction = require('../../tests/PageAction/UserDetailsPageAction');
+const UserDetailsPageAction = require('../../tests/PageAction/MyProfile/UserDetailsPageAction');
 
 // Resources (S1-S6) PageActions
-const { ResourcesEbookPageAction } = require('../../tests/PageAction/Resources_Ebook_PageAction');
-const { VisibleAccessiblePageAction } = require('../../tests/PageAction/VisibleAccessible_PageAction');
-const { ResourcesCategoryPageAction } = require('../../tests/PageAction/Resources_Category_PageAction');
-const { ResourcesCommunityPageAction } = require('../../tests/PageAction/Resources_Community_PageAction');
-const { ResourcesS5PageAction } = require('../../tests/PageAction/Resources_S5_PageAction');
-const { ResourcesS6PageAction } = require('../../tests/PageAction/Resources_S6_PageAction');
+const { ResourcesEbookPageAction } = require('../../tests/PageAction/Resources/Resources_Ebook_PageAction');
+const { VisibleAccessiblePageAction } = require('../../tests/PageAction/Resources/VisibleAccessible_PageAction');
+const { ResourcesCategoryPageAction } = require('../../tests/PageAction/Resources/Resources_Category_PageAction');
+const { ResourcesCommunityPageAction } = require('../../tests/PageAction/Resources/Resources_Community_PageAction');
+const { ResourcesS5PageAction } = require('../../tests/PageAction/Resources/Resources_S5_PageAction');
+const { ResourcesS6PageAction } = require('../../tests/PageAction/Resources/Resources_S6_PageAction');
 
 // HomePage PageActions
-const HomePageNavActions = require('../../tests/PageAction/HomePageNavActions');
-const FooterActions = require('../../tests/PageAction/FooterActions');
-const HomePageBannerActions = require('../../tests/PageAction/HomePageBannerActions');
-const HomePageAllCoursesActions = require('../../tests/PageAction/HomePageAllCoursesActions');
-const NavigationTargetActions = require('../../tests/PageAction/NavigationTargetActions');
+const HomePageNavActions = require('../../tests/PageAction/HomePage/HomeActions');
+const FooterActions = require('../../tests/PageAction/HomePage/FooterActions');
+const HomePageBannerActions = require('../../tests/PageAction/HomePage/HomePageBannerActions');
+const HomePageAllCoursesActions = require('../../tests/PageAction/HomePage/AllCoursesActions');
+const NavigationTargetActions = require('../../tests/PageAction/HomePage/NavigationTargetActions');
 
 // ContactUs PageActions
-const HomePageActions = require('../../tests/PageAction/HomePageActions');
-const ContactUsPageActions = require('../../tests/PageAction/ContactUsPageActions');
+const HomePageActions = require('../../tests/PageAction/ContactUs/HomePageActions');
+const ContactUsPageActions = require('../../tests/PageAction/ContactUs/ContactUsPageActions');
 
 // Unified step timeout covering all 5 team suites and cross-browser runs
 setDefaultTimeout(120 * 1000);

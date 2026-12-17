@@ -87,6 +87,96 @@ function getOsLabel() {
   return `${type} ${rel} (${arch})`;
 }
 
+const MODULE_ALIASES = [
+  { name: 'UserDetails', patterns: ['userdetails', 'personalanduserdetails'] },
+  { name: 'LearningGoals', patterns: ['learninggoals'] },
+  { name: 'StudyPlan', patterns: ['studyplan'] },
+  { name: 'CareerInterests', patterns: ['careerinterests'] },
+  { name: 'ProfessionalDetails', patterns: ['professionaldetails'] },
+  { name: 'OtherDetails', patterns: ['otherdetails'] },
+  { name: 'CareerServices', patterns: ['careerservices'] },
+  { name: 'KnownDefects', patterns: ['knowndefect', 'knowndefects'] },
+];
+
+function normalizeIdentifier(value) {
+  return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function safeFileName(value, fallback = 'report') {
+  let name = String(value || '')
+    .replace(/[<>:"/\\|?*\x00-\x1f]/g, '-')
+    .replace(/[. ]+$/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^[. ]+|[. ]+$/g, '')
+    .slice(0, 120);
+  if (!name || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(name)) name = fallback;
+  return name;
+}
+
+function extractTestCaseIds(name, tags = []) {
+  const pattern = /(?:^|[^A-Za-z0-9])@?((?:[A-Za-z][A-Za-z0-9]*_)*TC\d+(?:_TC\d+)*)/gi;
+  const extract = (source) => {
+    const ids = new Set();
+    let match;
+    while ((match = pattern.exec(String(source || ''))) !== null) {
+      ids.add(match[1]);
+    }
+    pattern.lastIndex = 0;
+    return [...ids];
+  };
+  const nameIds = extract(name);
+  return nameIds.length > 0 ? nameIds : [...new Set(tags.flatMap(extract))];
+}
+
+function detectModule(featureName, featureUri, tags = []) {
+  const uri = String(featureUri || '').replace(/\\/g, '/');
+  const featureFileName = path.posix.basename(uri, path.posix.extname(uri));
+  const featureText = `${featureFileName} ${featureName}`;
+  const tagText = tags.join(' ');
+
+  for (const module of MODULE_ALIASES) {
+    if (module.patterns.some((pattern) => normalizeIdentifier(tagText).includes(pattern))) {
+      return module.name;
+    }
+  }
+  for (const module of MODULE_ALIASES) {
+    if (module.patterns.some((pattern) => normalizeIdentifier(featureText).includes(pattern))) {
+      return module.name;
+    }
+  }
+
+  const moduleTag = tags.find((tag) => /^@?module[-_:]/i.test(tag));
+  if (moduleTag) return safeFileName(moduleTag.replace(/^@?module[-_:]/i, ''), 'General');
+  if (featureFileName) return safeFileName(featureFileName, 'General');
+  if (featureName && featureName !== 'Unnamed Feature') return safeFileName(featureName, 'General');
+  return 'General';
+}
+
+function summarizeScenarios(scenarios) {
+  const stepStats = { total: 0, passed: 0, failed: 0, skipped: 0 };
+  for (const scenario of scenarios) {
+    for (const step of scenario.steps) {
+      stepStats.total += 1;
+      stepStats[step.status] += 1;
+    }
+  }
+  const scenarioStats = {
+    total: scenarios.length,
+    passed: scenarios.filter((scenario) => scenario.status === 'passed').length,
+    failed: scenarios.filter((scenario) => scenario.status === 'failed').length,
+    skipped: scenarios.filter((scenario) => scenario.status === 'skipped').length,
+    totalDurationMs: scenarios.reduce((sum, scenario) => sum + scenario.durationMs, 0),
+  };
+  scenarioStats.passRate = scenarioStats.total
+    ? ((scenarioStats.passed / scenarioStats.total) * 100).toFixed(1)
+    : '0.0';
+  stepStats.passRate = stepStats.total
+    ? ((stepStats.passed / stepStats.total) * 100).toFixed(1)
+    : '0.0';
+  return { scenarioStats, stepStats };
+}
+
 /**
  * Deletes stale generated reports before creating fresh ones.
  * Set fullClean=true before starting a brand-new Cucumber run.
@@ -94,23 +184,18 @@ function getOsLabel() {
 function cleanReportsDirectory(fullClean = false) {
   fs.mkdirSync(reportsDir, { recursive: true });
   const entries = fs.readdirSync(reportsDir, { withFileTypes: true });
+  const preservedFiles = new Set([
+    'cucumber-report.json',
+    'cucumber-report.html',
+    'failed-report.html',
+    'rerun.txt',
+  ]);
 
   for (const entry of entries) {
     if (entry.name === '.gitkeep') continue;
     const fullPath = path.join(reportsDir, entry.name);
-    if (fullClean) {
-      fs.rmSync(fullPath, { recursive: true, force: true });
-      continue;
-    }
-
-    // Preserve current run's cucumber outputs while removing older Extent/Failed/stale artifacts
-    const isFreshCucumberOutput =
-      entry.name === 'cucumber-report.json' ||
-      entry.name === 'cucumber-report.html' ||
-      entry.name === 'rerun.txt';
-    if (!isFreshCucumberOutput) {
-      fs.rmSync(fullPath, { recursive: true, force: true });
-    }
+    if (entry.isFile() && preservedFiles.has(entry.name)) continue;
+    fs.rmSync(fullPath, { recursive: true, force: true });
   }
 }
 
@@ -199,11 +284,13 @@ function parseCucumberJson(jsonFilePath) {
     const featureUri = feature.uri || '';
 
     for (const element of feature.elements || []) {
-      if (element.type && element.type !== 'scenario') continue;
+      if (element.type && !['scenario', 'scenario_outline'].includes(element.type)) continue;
 
       const tags = (element.tags || []).map((t) => t.name).filter(Boolean);
       const browser = detectBrowserFromElement(element);
       detectedBrowsers.add(browser);
+      const moduleName = detectModule(featureName, featureUri, tags);
+      const testCaseIds = extractTestCaseIds(element.name, tags);
 
       let scenarioDurationMs = 0;
       const steps = [];
@@ -259,12 +346,16 @@ function parseCucumberJson(jsonFilePath) {
       const hookError = [...(element.before || []), ...(element.after || [])]
         .map((h) => h.result?.error_message)
         .find(Boolean);
+      const scenarioError = failedStep?.errorMessage || hookError || '';
 
       scenarios.push({
         id: scenarios.length + 1,
         featureName,
         featureUri,
         name: element.name || 'Unnamed Scenario',
+        moduleName,
+        testCaseIds,
+        testCaseId: testCaseIds.join(', ') || 'Not identified',
         line: element.line || '',
         tags,
         browser,
@@ -272,23 +363,13 @@ function parseCucumberJson(jsonFilePath) {
         durationMs: scenarioDurationMs,
         steps,
         screenshots,
-        errorMessage: failedStep?.errorMessage || hookError || '',
+        errorMessage: scenarioError,
       });
     }
   }
 
-  const scenarioStats = {
-    total: scenarios.length,
-    passed: scenarios.filter((s) => s.status === 'passed').length,
-    failed: scenarios.filter((s) => s.status === 'failed').length,
-    skipped: scenarios.filter((s) => s.status === 'skipped').length,
-    totalDurationMs: scenarios.reduce((sum, s) => sum + s.durationMs, 0),
-  };
-
-  scenarioStats.passRate =
-    scenarioStats.total > 0 ? ((scenarioStats.passed / scenarioStats.total) * 100).toFixed(1) : '0.0';
-  stepStats.passRate =
-    stepStats.total > 0 ? ((stepStats.passed / stepStats.total) * 100).toFixed(1) : '0.0';
+  const { scenarioStats, stepStats: computedStepStats } = summarizeScenarios(scenarios);
+  Object.assign(stepStats, computedStepStats);
 
   return {
     scenarios,
@@ -343,13 +424,14 @@ function buildDonutChartSvg({ passed, failed, skipped, total, centerLabel }) {
 /**
  * Renders an Extent-style dark HTML report for either all scenarios or failed-only scenarios.
  */
-function renderExtentHtml({ parsed, mode = 'full', generatedDate }) {
+function renderExtentHtml({ parsed, mode = 'full', generatedDate, scopeLabel = '' }) {
   const isFailedMode = mode === 'failed';
   const targetScenarios = isFailedMode
     ? parsed.scenarios.filter((s) => s.status === 'failed')
     : parsed.scenarios;
 
   const { scenarioStats, stepStats, browsers } = parsed;
+  const moduleNames = [...new Set(targetScenarios.map((scenario) => scenario.moduleName))].sort();
   const osLabel = getOsLabel();
   const nodeVersion = process.version;
   const pkgVersion = getPackageVersion();
@@ -357,10 +439,14 @@ function renderExtentHtml({ parsed, mode = 'full', generatedDate }) {
 
   const displayTitle = isFailedMode
     ? `${REPORT_TITLE} — Failed Scenarios`
-    : REPORT_TITLE;
+    : scopeLabel
+      ? `${REPORT_TITLE} — ${scopeLabel}`
+      : REPORT_TITLE;
   const displaySubtitle = isFailedMode
     ? 'Filtered Failure Analysis, Stack Traces & Failure Screenshots'
-    : REPORT_SUBTITLE;
+    : scopeLabel
+      ? `${REPORT_SUBTITLE} — ${scopeLabel}`
+      : REPORT_SUBTITLE;
 
   const scenarioDonut = buildDonutChartSvg({
     passed: scenarioStats.passed,
@@ -377,6 +463,32 @@ function renderExtentHtml({ parsed, mode = 'full', generatedDate }) {
     total: stepStats.total,
     centerLabel: `${stepStats.passRate}%`,
   });
+
+  const moduleBreakdownHtml =
+    !scopeLabel && !isFailedMode
+      ? `<section class="module-section">
+          <h2>Module-wise Breakdown</h2>
+          <div class="module-grid">
+            ${moduleNames
+              .map((moduleName) => {
+                const moduleScenarios = targetScenarios.filter((scenario) => scenario.moduleName === moduleName);
+                const { scenarioStats: stats } = summarizeScenarios(moduleScenarios);
+                return `<article class="module-card">
+                  <h3>${escapeHtml(moduleName)}</h3>
+                  <div class="module-counts">
+                    <span class="c-pass">Pass ${stats.passed}</span>
+                    <span class="c-fail">Fail ${stats.failed}</span>
+                    <span class="c-skip">Skipped ${stats.skipped}</span>
+                  </div>
+                  <div class="module-meta">${stats.total} scenarios · ${escapeHtml(stats.passRate)}% pass rate · ${escapeHtml(
+                  formatDuration(stats.totalDurationMs)
+                )}</div>
+                </article>`;
+              })
+              .join('')}
+          </div>
+        </section>`
+      : '';
 
   const scenarioCardsHtml =
     targetScenarios.length === 0
@@ -428,13 +540,17 @@ function renderExtentHtml({ parsed, mode = 'full', generatedDate }) {
                 : '';
 
             return `
-              <details class="scenario-card status-${sc.status}" data-status="${sc.status}" open>
+              <details class="scenario-card status-${sc.status}" data-status="${sc.status}" data-module="${escapeHtml(
+              sc.moduleName
+            )}" open>
                 <summary class="scenario-header">
                   <div class="scenario-title-block">
                     <span class="badge badge-${sc.status}">${sc.status.toUpperCase()}</span>
                     <div>
                       <div class="scenario-name">${sc.id}. ${escapeHtml(sc.name)}</div>
-                      <div class="scenario-sub">${escapeHtml(sc.featureName)} • <code>${escapeHtml(
+                      <div class="scenario-sub">Module: ${escapeHtml(sc.moduleName)} · Test Case ID: ${escapeHtml(
+              sc.testCaseId
+            )} · Feature: ${escapeHtml(sc.featureName)} • <code>${escapeHtml(
               sc.featureUri
             )}${sc.line ? `:${sc.line}` : ''}</code> • Browser: ${escapeHtml(sc.browser)}</div>
                     </div>
@@ -446,6 +562,13 @@ function renderExtentHtml({ parsed, mode = 'full', generatedDate }) {
                 </summary>
                 <div class="scenario-body">
                   ${tagsHtml ? `<div class="tags-row">${tagsHtml}</div>` : ''}
+                  ${
+                    sc.errorMessage
+                      ? `<div class="section-label">Error Details / Stack Trace</div><pre class="error-pre">${escapeHtml(
+                          sc.errorMessage
+                        )}</pre>`
+                      : ''
+                  }
                   <table class="steps-table">
                     <thead>
                       <tr>
@@ -727,6 +850,13 @@ function renderExtentHtml({ parsed, mode = 'full', generatedDate }) {
       text-align: center;
       color: var(--muted);
     }
+    .module-section { margin: 0 0 20px; }
+    .module-section h2 { margin: 0 0 12px; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .module-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .module-card h3 { margin: 0 0 10px; font-size: 15px; color: #f8fafc; }
+    .module-counts { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; font-weight: 700; }
+    .module-meta { color: var(--muted); font-size: 12px; margin-top: 9px; }
     #lightbox {
       display: none;
       position: fixed;
@@ -801,6 +931,8 @@ function renderExtentHtml({ parsed, mode = 'full', generatedDate }) {
       </div>
     </section>
 
+    ${moduleBreakdownHtml}
+
     <div class="toolbar">
       <div class="filter-group">
         <button class="filter-btn active" onclick="filterScenarios('all', this)">All (${targetScenarios.length})</button>
@@ -808,6 +940,14 @@ function renderExtentHtml({ parsed, mode = 'full', generatedDate }) {
         <button class="filter-btn" onclick="filterScenarios('failed', this)">Failed (${targetScenarios.filter((s) => s.status === 'failed').length})</button>
         <button class="filter-btn" onclick="filterScenarios('skipped', this)">Skipped (${targetScenarios.filter((s) => s.status === 'skipped').length})</button>
       </div>
+      ${
+        moduleNames.length > 1
+          ? `<select class="search-box" aria-label="Filter by module" onchange="filterModule(this.value)">
+              <option value="all">All modules</option>
+              ${moduleNames.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('')}
+            </select>`
+          : ''
+      }
       <input type="search" class="search-box" placeholder="Search scenario or feature..." oninput="searchScenarios(this.value)" />
     </div>
 
@@ -822,6 +962,7 @@ function renderExtentHtml({ parsed, mode = 'full', generatedDate }) {
 
   <script>
     let currentStatusFilter = 'all';
+    let currentModuleFilter = 'all';
     let currentSearch = '';
     function applyFilters() {
       const cards = document.querySelectorAll('.scenario-card');
@@ -829,14 +970,19 @@ function renderExtentHtml({ parsed, mode = 'full', generatedDate }) {
         const st = card.getAttribute('data-status');
         const text = card.textContent.toLowerCase();
         const matchStatus = currentStatusFilter === 'all' || st === currentStatusFilter;
+        const matchModule = currentModuleFilter === 'all' || card.getAttribute('data-module') === currentModuleFilter;
         const matchSearch = !currentSearch || text.includes(currentSearch);
-        card.style.display = matchStatus && matchSearch ? '' : 'none';
+        card.style.display = matchStatus && matchModule && matchSearch ? '' : 'none';
       });
     }
     function filterScenarios(status, btn) {
       currentStatusFilter = status;
       document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
+      applyFilters();
+    }
+    function filterModule(moduleName) {
+      currentModuleFilter = moduleName;
       applyFilters();
     }
     function searchScenarios(val) {
@@ -865,6 +1011,10 @@ function generateReports() {
   const customExtentFile = `custom-extent-report_${timestamp}.html`;
   const customExtentPath = path.join(reportsDir, customExtentFile);
   const failedReportPath = path.join(reportsDir, 'failed-report.html');
+  const modulesDir = path.join(reportsDir, 'modules');
+  const scenariosDir = path.join(reportsDir, 'scenarios');
+  fs.mkdirSync(modulesDir, { recursive: true });
+  fs.mkdirSync(scenariosDir, { recursive: true });
 
   fs.writeFileSync(
     customExtentPath,
@@ -877,6 +1027,49 @@ function generateReports() {
     'utf8'
   );
 
+  const scenariosByModule = new Map();
+  for (const scenario of parsed.scenarios) {
+    const scenarios = scenariosByModule.get(scenario.moduleName) || [];
+    scenarios.push(scenario);
+    scenariosByModule.set(scenario.moduleName, scenarios);
+  }
+
+  for (const [moduleName, scenarios] of scenariosByModule) {
+    const moduleFile = `${safeFileName(moduleName)}-report_${timestamp}.html`;
+    const moduleParsed = { ...parsed, scenarios, ...summarizeScenarios(scenarios) };
+    fs.writeFileSync(
+      path.join(modulesDir, moduleFile),
+      renderExtentHtml({
+        parsed: moduleParsed,
+        generatedDate: now,
+        scopeLabel: `${moduleName} Module`,
+      }),
+      'utf8'
+    );
+  }
+
+  const scenarioFileCounts = new Map();
+  for (const scenario of parsed.scenarios) {
+    const baseName = safeFileName(scenario.testCaseIds.join('_') || scenario.name, `scenario-${scenario.id}`);
+    const occurrence = (scenarioFileCounts.get(baseName) || 0) + 1;
+    scenarioFileCounts.set(baseName, occurrence);
+    const scenarioName = occurrence > 1 ? `${baseName}-${occurrence}` : baseName;
+    const scenarioParsed = {
+      ...parsed,
+      scenarios: [scenario],
+      ...summarizeScenarios([scenario]),
+    };
+    fs.writeFileSync(
+      path.join(scenariosDir, `${scenarioName}_${timestamp}.html`),
+      renderExtentHtml({
+        parsed: scenarioParsed,
+        generatedDate: now,
+        scopeLabel: `Scenario — ${scenario.name}`,
+      }),
+      'utf8'
+    );
+  }
+
   console.log('\n============================================================');
   console.log(' EDUREKA — MY PROFILE EXTENT REPORT SUMMARY');
   console.log('------------------------------------------------------------');
@@ -888,9 +1081,11 @@ function generateReports() {
   console.log(` Failed Rerun  : reports/rerun.txt`);
   console.log(` Failed HTML   : reports/failed-report.html`);
   console.log(` Extent HTML   : reports/${customExtentFile}`);
+  console.log(` Module HTML   : reports/modules/ (${scenariosByModule.size} modules)`);
+  console.log(` Scenario HTML : reports/scenarios/ (${parsed.scenarios.length} scenarios)`);
   console.log('============================================================\n');
 
-  return { customExtentPath, failedReportPath, parsed };
+  return { customExtentPath, failedReportPath, parsed, modulesDir, scenariosDir };
 }
 
 /**
