@@ -20,6 +20,7 @@ reports/*
 !reports/.gitkeep
 screenshots/
 recordings/
+videos/
 VideoRecording_Screenshot/
 test-results/
 playwright-report/

@@ -1,7 +1,7 @@
 {
   "name": "edureka-automation-testing",
   "version": "1.0.0",
-  "description": "Unified Edureka Automation Testing Framework (Purva Standard Structure) supporting MyProfile, Resources, and Courses/E2E BDD & Playwright parallel execution",
+  "description": "Unified Edureka Automation Testing Framework (Purva Standard Structure) supporting MyProfile, Resources, Courses/E2E, HomePage, and ContactUs BDD & Playwright parallel execution",
   "main": "cucumber.js",
   "scripts": {
     "test": "cucumber-js -p all",
@@ -32,6 +32,10 @@
     "test:courses": "cucumber-js -p courses",
     "test:courses:parallel": "cucumber-js -p courses --parallel 2",
     "test:courses:crossbrowser": "node utils/runCucumberCrossBrowser.js --browser=all --parallel",
+    "test:homepage": "cucumber-js -p homepage",
+    "test:homepage:crossbrowser": "node utils/runCrossBrowser.js --mode parallel",
+    "test:contactus": "cucumber-js -p contactus",
+    "test:contactus:crossbrowser": "node utils/ContactUsCrossBrowserRunner.js",
     "reports:generate": "node utils/ReportGenerator.js --generate",
     "open:passed": "node utils/ReportGenerator.js --open=custom_passed",
     "open:failed": "node utils/ReportGenerator.js --open=custom_failed",
@@ -45,6 +49,8 @@
   "dependencies": {
     "@cucumber/cucumber": "^11.0.0",
     "@playwright/test": "^1.50.0",
+    "cross-env": "^7.0.3",
+    "exceljs": "^4.4.0",
     "playwright": "^1.50.0",
     "xlsx": "^0.18.5"
   }

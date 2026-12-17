@@ -4,7 +4,7 @@ const EvidenceManager = require('./EvidenceManager');
 
 /**
  * ParallelSuiteRunner.js
- * Runs all team automation suites (MyProfile, Resources, Courses/E2E) in parallel,
+ * Runs all team automation suites (MyProfile, Resources, Courses/E2E, HomePage, ContactUs) in parallel,
  * or runs all Playwright TestScript specs in parallel when --tdd is passed.
  *
  * Examples:
@@ -28,7 +28,7 @@ const browserArg = args.find((a) => a.startsWith('--browser='));
 
 const requestedSuites = suitesArg
   ? suitesArg.replace('--suites=', '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
-  : ['myprofile', 'resources', 'courses'];
+  : ['myprofile', 'resources', 'courses', 'homepage', 'contactus'];
 
 const workersPerSuite = parallelArg ? parallelArg.replace('--parallel=', '').trim() : '2';
 const requestedBrowser = browserArg ? browserArg.replace('--browser=', '').trim().toLowerCase() : '';
@@ -45,10 +45,15 @@ const passthroughFlags = args.filter(
 
 function mapBrowserForSuite(suite, browser) {
   if (!browser) {
-    return suite === 'myprofile' ? 'chrome' : 'chromium';
+    if (suite === 'myprofile' || suite === 'contactus') return 'chrome';
+    return 'chromium';
   }
-  if (suite === 'myprofile') {
+  if (suite === 'myprofile' || suite === 'contactus') {
     if (browser === 'chromium') return 'chrome';
+    return browser;
+  }
+  if (suite === 'homepage') {
+    if (browser === 'chrome') return 'chromium';
     return browser;
   }
   if (browser === 'chrome' || browser === 'edge') return 'chromium';
@@ -125,7 +130,7 @@ function runSuite(suite, sharedRun) {
 if (isTddMode) {
   runTddAll();
 } else {
-  const validSuites = ['myprofile', 'resources', 'courses'];
+  const validSuites = ['myprofile', 'resources', 'courses', 'homepage', 'contactus'];
   const invalid = requestedSuites.filter((s) => !validSuites.includes(s));
   if (invalid.length > 0) {
     console.error(`[ParallelRunner] Unknown suite(s): ${invalid.join(', ')}. Valid: ${validSuites.join(', ')}`);

@@ -13,7 +13,7 @@ Unified team automation repository following the standard **BDD (`@cucumber/cucu
 ├── tests/
 │   ├── BaseClass/                  # Shared base page utilities
 │   ├── BaseLibrary/                # Base utilities for Resources module
-│   ├── PageAction/                 # Page action classes (MyProfile, Courses, S1–S6 Resources)
+│   ├── PageAction/                 # Page action classes (MyProfile, Resources, Courses, HomePage, ContactUs)
 │   ├── PageObject/                 # Page object locator classes
 │   ├── TestData/                   # Module CSV/Excel/JSON data & fixtures
 │   └── TestScript/                 # Playwright Test (.spec.js) scripts
@@ -21,7 +21,7 @@ Unified team automation repository following the standard **BDD (`@cucumber/cucu
 │   ├── BrowserUtility.js           # Browser launcher (MyProfile)
 │   ├── CrossBrowserRunner.js       # Parallel Chrome/Edge/WebKit runner (MyProfile)
 │   ├── EvidenceManager.js          # Screenshots, videos & shared Run ID manager
-│   ├── ParallelSuiteRunner.js      # Runs all team suites (MyProfile, Resources, Courses) in parallel
+│   ├── ParallelSuiteRunner.js      # Runs all 5 team suites (MyProfile, Resources, Courses, HomePage, ContactUs) in parallel
 │   ├── ReportGenerator.js          # Custom & detailed HTML reports (MyProfile)
 │   ├── browserHelper.js            # Browser & session helper (Resources)
 │   ├── mediaHelper.js              # Media helper (Resources)
@@ -41,10 +41,10 @@ npx playwright install chromium firefox webkit
 ## Running Tests in Parallel (All Team Modules)
 
 ```powershell
-# Validate all 3 BDD suites (MyProfile, Resources, Courses) in parallel without opening browsers
+# Validate all 5 BDD suites (MyProfile, Resources, Courses, HomePage, ContactUs) in parallel without opening browsers
 npm run test:parallel:dry-run
 
-# Run all 3 BDD suites simultaneously in parallel (2 workers per suite)
+# Run all 5 BDD suites simultaneously in parallel (2 workers per suite)
 npm run test:parallel:all
 
 # Run specific suites in parallel with custom worker count
@@ -64,6 +64,10 @@ npm run test:tdd:all
   - `npm run test:resources` / `npm run test:resources:parallel`
   - `npx cucumber-js -p ebook` *(or `visible`, `category`, `community`, `s5`, `s6`)*
   - `npm run test:resources:crossbrowser`
-- **Courses, Doctorate, Search, Enrollment & E2E:**
+- **Courses, Doctorate, Search, Enrollment & E2E (Prajkta):**
   - `npm run test:courses` / `npm run test:courses:parallel`
   - `npm run test:courses:crossbrowser`
+- **HomePage Navigation, Banners & Footer (Aniket):**
+  - `npm run test:homepage` / `npm run test:homepage:crossbrowser`
+- **Contact Us TS_16–TS_20 (Jayesh):**
+  - `npm run test:contactus` / `npm run test:contactus:crossbrowser`

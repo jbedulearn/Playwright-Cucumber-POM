@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const { resolveBrowserName } = require('./utils/browserUtils');
 const EvidenceManager = require('./utils/EvidenceManager');
 
 // Generate shared Run Date and Run ID once in coordinator process before any parallel workers spawn
@@ -86,6 +87,49 @@ const coursesCommon = {
   strict: true,
 };
 
+const homePageFeatureMap = {
+  footerNavigation: ['BDD/features/FooterNavigation.feature'],
+  becomeInstructor: ['BDD/features/BecomeInstructor.feature'],
+  hireFromEdureka: ['BDD/features/HireFromEdureka.feature'],
+  homepageBanners: ['BDD/features/HomePageBanners.feature'],
+  homepageNavigation: ['BDD/features/HomePageNavigation.feature'],
+};
+const homePageFeatureFiles = Object.values(homePageFeatureMap).flat();
+
+const homePageCommon = {
+  require: [
+    'utils/homePageWorld.js',
+    'BDD/Hooks/homePageHooks.js',
+    'BDD/StepDefinitions/FooterNavigation.steps.js',
+    'BDD/StepDefinitions/HomePageBanners.steps.js',
+    'BDD/StepDefinitions/HomePageNavigation.steps.js',
+  ],
+  formatOptions: {
+    snippetInterface: 'async-await',
+  },
+  publishQuiet: true,
+};
+
+const contactUsFeatureFiles = [
+  'BDD/features/ts16_contactUsAccess.feature',
+  'BDD/features/ts17_contactInfoDisplay.feature',
+  'BDD/features/ts18_contactUsForm.feature',
+  'BDD/features/ts19_mandatoryValidations.feature',
+  'BDD/features/ts20_enquirySubmission.feature',
+];
+
+const contactUsCommon = {
+  require: [
+    'BDD/Hooks/contactUsHooks.js',
+    'BDD/StepDefinitions/contactAccessAndInfoSteps.js',
+    'BDD/StepDefinitions/contactUsSteps.js',
+  ],
+  formatOptions: {
+    snippetInterface: 'async-await',
+  },
+  publishQuiet: true,
+};
+
 const reportDirectory = path.resolve(__dirname, 'reports/cucumber-report');
 fs.mkdirSync(reportDirectory, { recursive: true });
 
@@ -118,6 +162,40 @@ function createResourcesProfile({ paths, requireFiles, reportName }) {
     ...(requireFiles ? { require: requireFiles } : {}),
     format: ['progress', `html:${htmlReport}`],
   };
+}
+
+function createHomePageProfile({ paths, tags, reportName }) {
+  const browserName = resolveBrowserName(process.env.BROWSER || 'chromium');
+  const reportPrefix = `reports/cucumber-report/${browserName}`;
+  fs.mkdirSync(path.resolve(__dirname, reportPrefix), { recursive: true });
+  const profile = {
+    ...homePageCommon,
+    paths,
+    format: [
+      'progress-bar',
+      'summary',
+      `html:${reportPrefix}/${reportName}.html`,
+      `json:${reportPrefix}/${reportName}.json`,
+    ],
+  };
+  if (tags) profile.tags = tags;
+  return profile;
+}
+
+function createContactUsProfile({ paths, tags, reportName }) {
+  const browserName = (process.env.BROWSER || 'chrome').toLowerCase().trim();
+  const suffix = browserName ? `-${browserName}` : '';
+  const profile = {
+    ...contactUsCommon,
+    paths,
+    format: [
+      'progress-bar',
+      'summary',
+      `html:reports/cucumber-report/${reportName}${suffix}.html`,
+    ],
+  };
+  if (tags) profile.tags = tags;
+  return profile;
 }
 
 module.exports = {
@@ -302,4 +380,56 @@ module.exports = {
       `html:reports/cucumber-report/edureka-e2e-${(process.env.BROWSER || 'chromium').toLowerCase()}.html`,
     ],
   },
+
+  // HomePage suite profiles (Aniket)
+  homepage: createHomePageProfile({
+    paths: homePageFeatureFiles,
+    reportName: 'homepage-index',
+  }),
+  footerNavigation: createHomePageProfile({
+    paths: homePageFeatureMap.footerNavigation,
+    reportName: 'footer-navigation',
+  }),
+  becomeInstructor: createHomePageProfile({
+    paths: homePageFeatureMap.becomeInstructor,
+    reportName: 'become-instructor',
+  }),
+  hireFromEdureka: createHomePageProfile({
+    paths: homePageFeatureMap.hireFromEdureka,
+    reportName: 'hire-from-edureka',
+  }),
+  homepageBanners: createHomePageProfile({
+    paths: homePageFeatureMap.homepageBanners,
+    reportName: 'homepage-banners',
+  }),
+  homepageNavigation: createHomePageProfile({
+    paths: homePageFeatureMap.homepageNavigation,
+    reportName: 'homepage-navigation',
+  }),
+
+  // Contact Us suite profiles (Jayesh TS_16 - TS_20)
+  contactus: createContactUsProfile({
+    paths: contactUsFeatureFiles,
+    reportName: 'contactus',
+  }),
+  ts16: createContactUsProfile({
+    paths: ['BDD/features/ts16_contactUsAccess.feature'],
+    reportName: 'contactus-ts16',
+  }),
+  ts17: createContactUsProfile({
+    paths: ['BDD/features/ts17_contactInfoDisplay.feature'],
+    reportName: 'contactus-ts17',
+  }),
+  ts18: createContactUsProfile({
+    paths: ['BDD/features/ts18_contactUsForm.feature'],
+    reportName: 'contactus-ts18',
+  }),
+  ts19: createContactUsProfile({
+    paths: ['BDD/features/ts19_mandatoryValidations.feature'],
+    reportName: 'contactus-ts19',
+  }),
+  ts20: createContactUsProfile({
+    paths: ['BDD/features/ts20_enquirySubmission.feature'],
+    reportName: 'contactus-ts20',
+  }),
 };
