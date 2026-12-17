@@ -1,30 +1,13 @@
 /**
- * Page Object for the Edureka Contact Us Page (#contactform and contact details).
- * Holds all element locators using multiple Playwright locator strategies:
- *  - getByText
- *  - getByRole
- *  - getByPlaceholder
- *  - CSS ID selector (#id)
- *  - CSS attribute selector ([name="..."], [href^="..."])
- *  - CSS class selector (.class)
- *  - XPath selector (//...)
+ * Page Object for TS_18: Contact Us Form Fields (#contactform).
+ * Demonstrates multiple Playwright locator strategies (Text, ID, Placeholder, CSS Attribute, XPath, Role, Class).
  */
-class ContactUsPageObject {
+class ContactUsFormPageObject {
   /**
    * @param {import('playwright').Page} page
    */
   constructor(page) {
     this.page = page;
-
-    // Page header & contact info section locators (TS_16 & TS_17)
-    this.pageHeading = page.locator('.contact_us_main .title');
-    this.contactMainSection = page.locator('section.contact_us_main');
-    this.contactDetailsSection = page.locator('section.address_contact');
-    this.companyNameText = page.locator('section.address_contact').getByText('EDUREKA', { exact: false }).first();
-    this.officeAddressText = page.locator('.address-text').first();
-    this.emailLinks = page.locator('a[href^="mailto:"]');
-    this.phoneLinks = page.locator('a[href^="tel:"]');
-    this.googleMapsLink = page.locator('a[href*="goo.gl/maps"]').first();
 
     // 1. Text locator: form heading
     this.formHeading = page.getByText('Send us a message', { exact: true });
@@ -41,13 +24,13 @@ class ContactUsPageObject {
     // 5. XPath selector: Your Query (Message) textarea
     this.queryInput = page.locator('//textarea[@id="query"]');
 
-    // Optional Subject field (XPath) - handled per TC_175 ("wherever available")
+    // Optional Subject field (XPath)
     this.subjectInput = page.locator('//form[@id="contactform"]//input[contains(@name,"subject")]');
 
     // 6. Role locator: Send Message submit button
     this.submitButton = page.locator('#contactform').getByRole('button', { name: 'Send Message' });
 
-    // 7. CSS Class selectors: inline validation errors and confirmation banner
+    // 7. CSS Class selectors: inline validation errors & confirmation banners
     this.nameError = page.locator('#contactform .name_error');
     this.mobileError = page.locator('#contactform .mobile_error');
     this.emailError = page.locator('#contactform .email_error');
@@ -57,4 +40,4 @@ class ContactUsPageObject {
   }
 }
 
-module.exports = ContactUsPageObject;
+module.exports = ContactUsFormPageObject;

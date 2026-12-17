@@ -28,8 +28,11 @@ const HomePageAllCoursesActions = require('../../tests/PageAction/HomePage/AllCo
 const NavigationTargetActions = require('../../tests/PageAction/HomePage/NavigationTargetActions');
 
 // ContactUs PageActions
-const HomePageActions = require('../../tests/PageAction/ContactUs/HomePageActions');
-const ContactUsPageActions = require('../../tests/PageAction/ContactUs/ContactUsPageActions');
+const ContactUsAccessPageActions = require('../../tests/PageAction/ContactUs/ContactUsAccessPageActions');
+const ContactInfoDisplayPageActions = require('../../tests/PageAction/ContactUs/ContactInfoDisplayPageActions');
+const ContactUsFormPageActions = require('../../tests/PageAction/ContactUs/ContactUsFormPageActions');
+const MandatoryValidationsPageActions = require('../../tests/PageAction/ContactUs/MandatoryValidationsPageActions');
+const EnquirySubmissionPageActions = require('../../tests/PageAction/ContactUs/EnquirySubmissionPageActions');
 
 // Unified step timeout covering all 5 team suites and cross-browser runs
 setDefaultTimeout(120 * 1000);
@@ -237,8 +240,11 @@ Before(async function (scenario) {
     this.targetActions = new NavigationTargetActions(this.page);
   } else if (suite === 'contactus') {
     this.page.setDefaultTimeout(30000);
-    this.homePage = new HomePageActions(this.page);
-    this.contactUsPage = new ContactUsPageActions(this.page);
+    this.contactUsAccessPage = new ContactUsAccessPageActions(this.page);
+    this.contactInfoPage = new ContactInfoDisplayPageActions(this.page);
+    this.contactUsFormPage = new ContactUsFormPageActions(this.page);
+    this.mandatoryValidationsPage = new MandatoryValidationsPageActions(this.page);
+    this.enquirySubmissionPage = new EnquirySubmissionPageActions(this.page);
   }
 });
 
@@ -362,6 +368,21 @@ After(async function (scenario) {
 AfterAll(async function () {
   const runId = evidenceManager.runContext.runId;
   if (!process.env.CROSS_BROWSER_PARALLEL && process.env.CUCUMBER_WORKER_ID === undefined) {
+    try {
+      const collectedRecords = ReportGenerator.collectRunRecords(rootDir, runId);
+      if (collectedRecords.length > 0) {
+        ReportGenerator.generateAllReports({
+          projectRoot: rootDir,
+          runId,
+          runDate: evidenceManager.runContext.runDate,
+          scenarios: collectedRecords,
+          silent: false,
+        });
+      }
+    } catch (err) {
+      console.warn(`[ReportGenerator] Failed to generate reports in AfterAll: ${err.message}`);
+    }
+
     const runTempDir = path.join(rootDir, '.evidence-temp', runId);
     if (fs.existsSync(runTempDir)) {
       for (const f of fs.readdirSync(runTempDir)) {
