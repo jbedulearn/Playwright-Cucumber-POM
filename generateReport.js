@@ -7,6 +7,25 @@ const projectRoot = __dirname;
 const reportsDir = path.join(projectRoot, 'reports');
 const cucumberJsonPath = path.join(reportsDir, 'cucumber-report.json');
 
+function resolveCucumberJsonPath() {
+  if (fs.existsSync(cucumberJsonPath)) return cucumberJsonPath;
+  const browser = (process.env.BROWSER || 'chromium').toLowerCase();
+  const coursesJson = path.join(reportsDir, `courses-cucumber-${browser}.json`);
+  if (fs.existsSync(coursesJson)) return coursesJson;
+  if (fs.existsSync(reportsDir)) {
+    const match = fs.readdirSync(reportsDir).find((f) => /^courses-cucumber-.*\.json$/i.test(f));
+    if (match) return path.join(reportsDir, match);
+  }
+  return cucumberJsonPath;
+}
+
+function extractFeatureFolder(featureUri) {
+  const normalized = String(featureUri || '').replace(/\\/g, '/');
+  const match = normalized.match(/(?:^|\/)BDD\/features\/([^/]+)\//i);
+  if (match) return safeFileName(match[1], 'General');
+  return 'General';
+}
+
 const REPORT_TITLE = 'Edureka — My Profile Test Execution Report';
 const REPORT_SUBTITLE = 'Playwright + Cucumber BDD Customized Extent-Style Report';
 const TESTER_NAME = 'Purva Chandrakant Kharche';
@@ -130,6 +149,11 @@ function extractTestCaseIds(name, tags = []) {
 }
 
 function detectModule(featureName, featureUri, tags = []) {
+  const folderName = extractFeatureFolder(featureUri);
+  if (folderName !== 'General') {
+    return folderName;
+  }
+
   const uri = String(featureUri || '').replace(/\\/g, '/');
   const featureFileName = path.posix.basename(uri, path.posix.extname(uri));
   const featureText = `${featureFileName} ${featureName}`;
@@ -190,11 +214,19 @@ function cleanReportsDirectory(fullClean = false) {
     'failed-report.html',
     'rerun.txt',
   ]);
+  const preservedDirs = new Set([
+    'ContactUs',
+    'CourseDetails',
+    'HomePage',
+    'MyProfile',
+    'Resources',
+  ]);
 
   for (const entry of entries) {
     if (entry.name === '.gitkeep') continue;
     const fullPath = path.join(reportsDir, entry.name);
-    if (entry.isFile() && preservedFiles.has(entry.name)) continue;
+    if (entry.isFile() && (preservedFiles.has(entry.name) || /^courses-cucumber-.*\.json$/i.test(entry.name))) continue;
+    if (!fullClean && entry.isDirectory() && preservedDirs.has(entry.name)) continue;
     fs.rmSync(fullPath, { recursive: true, force: true });
   }
 }
@@ -1004,7 +1036,7 @@ function renderExtentHtml({ parsed, mode = 'full', generatedDate, scopeLabel = '
 function generateReports() {
   cleanReportsDirectory(false);
 
-  const parsed = parseCucumberJson(cucumberJsonPath);
+  const parsed = parseCucumberJson(resolveCucumberJsonPath());
   const now = new Date();
   const timestamp = formatFileTimestamp(now);
 
@@ -1015,6 +1047,16 @@ function generateReports() {
   const scenariosDir = path.join(reportsDir, 'scenarios');
   fs.mkdirSync(modulesDir, { recursive: true });
   fs.mkdirSync(scenariosDir, { recursive: true });
+
+  // Ensure all 5 BDD/features folders exist in reports/
+  const bddFeaturesDir = path.join(projectRoot, 'BDD', 'features');
+  if (fs.existsSync(bddFeaturesDir)) {
+    for (const entry of fs.readdirSync(bddFeaturesDir, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        fs.mkdirSync(path.join(reportsDir, entry.name), { recursive: true });
+      }
+    }
+  }
 
   fs.writeFileSync(
     customExtentPath,
@@ -1059,13 +1101,27 @@ function generateReports() {
       scenarios: [scenario],
       ...summarizeScenarios([scenario]),
     };
+    const scenarioHtml = renderExtentHtml({
+      parsed: scenarioParsed,
+      generatedDate: now,
+      scopeLabel: `Scenario — ${scenario.name}`,
+    });
     fs.writeFileSync(
       path.join(scenariosDir, `${scenarioName}_${timestamp}.html`),
-      renderExtentHtml({
-        parsed: scenarioParsed,
-        generatedDate: now,
-        scopeLabel: `Scenario — ${scenario.name}`,
-      }),
+      scenarioHtml,
+      'utf8'
+    );
+    const featureFolder = extractFeatureFolder(scenario.featureUri);
+    const featureFolderDir = path.join(reportsDir, featureFolder);
+    fs.mkdirSync(featureFolderDir, { recursive: true });
+    for (const existing of fs.readdirSync(featureFolderDir)) {
+      if (existing === `${scenarioName}.html` || existing.startsWith(`${scenarioName}_`)) {
+        fs.rmSync(path.join(featureFolderDir, existing), { force: true });
+      }
+    }
+    fs.writeFileSync(
+      path.join(featureFolderDir, `${scenarioName}.html`),
+      scenarioHtml,
       'utf8'
     );
   }
@@ -1101,7 +1157,7 @@ function runWithCleanAndReport(cucumberArgs = ['-p', 'all']) {
     stdio: 'inherit',
   });
 
-  if (fs.existsSync(cucumberJsonPath)) {
+  if (fs.existsSync(resolveCucumberJsonPath())) {
     generateReports();
   } else {
     console.warn('[generateReport] cucumber-report.json was not produced (possible hook or config abort).');
