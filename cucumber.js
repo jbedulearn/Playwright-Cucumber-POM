@@ -115,8 +115,11 @@ const contactUsFeatureFiles = [
 const contactUsCommon = {
   require: [
     'BDD/Hooks/hooks.js',
-    'BDD/StepDefinitions/ContactUs/contactAccessAndInfoSteps.js',
-    'BDD/StepDefinitions/ContactUs/contactUsSteps.js',
+    'BDD/StepDefinitions/ContactUs/ts16_contactUsAccessSteps.js',
+    'BDD/StepDefinitions/ContactUs/ts17_contactInfoDisplaySteps.js',
+    'BDD/StepDefinitions/ContactUs/ts18_contactUsFormSteps.js',
+    'BDD/StepDefinitions/ContactUs/ts19_mandatoryValidationsSteps.js',
+    'BDD/StepDefinitions/ContactUs/ts20_enquirySubmissionSteps.js',
   ],
   formatOptions: {
     snippetInterface: 'async-await',
